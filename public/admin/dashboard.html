@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard — AI Tools Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/admin/css/admin.css">
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon"><i class="fas fa-robot"></i></div>
+            <div class="brand-text">
+                <span class="brand-name">AI Tools Pro</span>
+                <span class="brand-sub">Admin Panel</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav" id="sidebarNav">
+            <div class="nav-section-label">Main</div>
+            <a href="#" class="nav-link active" data-page="dashboard">
+                <i class="fas fa-chart-pie"></i><span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-link" data-page="users">
+                <i class="fas fa-users"></i><span>Users</span>
+            </a>
+            <a href="#" class="nav-link" data-page="plans">
+                <i class="fas fa-tags"></i><span>Plans</span>
+            </a>
+            <a href="#" class="nav-link" data-page="payments">
+                <i class="fas fa-credit-card"></i><span>Payments</span>
+                <span class="nav-badge" id="pendingBadge">0</span>
+            </a>
+
+            <div class="nav-section-label">System</div>
+            <a href="#" class="nav-link" data-page="settings">
+                <i class="fas fa-cog"></i><span>Settings</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="admin-info">
+                <div class="admin-avatar"><i class="fas fa-user-shield"></i></div>
+                <div class="admin-details">
+                    <span class="admin-name" id="adminName">Admin</span>
+                    <span class="admin-role">Administrator</span>
+                </div>
+            </div>
+            <button class="logout-btn" id="logoutBtn" title="Logout">
+                <i class="fas fa-sign-out-alt"></i>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main" id="mainContent">
+        <!-- Topbar -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="menu-toggle" id="menuToggle" title="Toggle Sidebar"><i class="fas fa-bars"></i></button>
+                <h2 class="page-title" id="pageTitle">Dashboard</h2>
+            </div>
+            <div class="topbar-right">
+                <div class="topbar-search">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search..." id="globalSearch">
+                </div>
+                <button class="topbar-icon" id="refreshBtn" title="Refresh"><i class="fas fa-sync-alt"></i></button>
+            </div>
+        </header>
+
+        <!-- Page Container -->
+        <div class="page-container">
+
+            <!-- ============== DASHBOARD PAGE ============== -->
+            <div class="page active" id="page-dashboard">
+                <div class="stats-grid">
+                    <div class="stat-card purple">
+                        <div class="stat-icon"><i class="fas fa-users"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="statUsers">0</span>
+                            <span class="stat-label">Total Users</span>
+                        </div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="stat-icon"><i class="fas fa-money-bill-wave"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="statRevenue">Rs. 0</span>
+                            <span class="stat-label">Total Revenue</span>
+                        </div>
+                    </div>
+                    <div class="stat-card blue">
+                        <div class="stat-icon"><i class="fas fa-bolt"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="statApiCalls">0</span>
+                            <span class="stat-label">API Calls</span>
+                        </div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="statPending">0</span>
+                            <span class="stat-label">Pending Payments</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="card chart-card">
+                        <div class="card-header">
+                            <h3>Revenue (Last 7 Days)</h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="revenueChart" height="250"></canvas>
+                        </div>
+                    </div>
+                    <div class="card chart-card">
+                        <div class="card-header">
+                            <h3>Usage by Service</h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="usageChart" height="250"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Recent Payments</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>User</th>
+                                        <th>Plan</th>
+                                        <th>Amount</th>
+                                        <th>Method</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentPaymentsTable">
+                                    <tr>
+                                        <td colspan="6" class="empty-state">No payments yet</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============== USERS PAGE ============== -->
+            <div class="page" id="page-users">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>User Management</h3>
+                        <div class="card-actions">
+                            <div class="filter-group">
+                                <select id="userStatusFilter" class="form-select" aria-label="Filter Users by Status"
+                                    title="Filter Users by Status">
+                                    <option value="">All Status</option>
+                                    <option value="active">Active</option>
+                                    <option value="inactive">Inactive</option>
+                                    <option value="banned">Banned</option>
+                                </select>
+                            </div>
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="userSearch" placeholder="Search users...">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Credits</th>
+                                        <th>Plan</th>
+                                        <th>Status</th>
+                                        <th>Joined</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="usersTable">
+                                    <tr>
+                                        <td colspan="8" class="empty-state">No users found</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination" id="usersPagination"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============== PLANS PAGE ============== -->
+            <div class="page" id="page-plans">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Pricing Plans</h3>
+                        <button class="btn btn-primary" onclick="openPlanModal()">
+                            <i class="fas fa-plus"></i> Add Plan
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="plans-grid" id="plansGrid">
+                            <div class="empty-state">No plans created yet</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============== PAYMENTS PAGE ============== -->
+            <div class="page" id="page-payments">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Payment Management</h3>
+                        <div class="card-actions">
+                            <select id="paymentStatusFilter" class="form-select" aria-label="Filter Payments by Status"
+                                title="Filter Payments by Status">
+                                <option value="">All Status</option>
+                                <option value="pending">Pending</option>
+                                <option value="verified">Verified</option>
+                                <option value="rejected">Rejected</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>User</th>
+                                        <th>Plan</th>
+                                        <th>Amount</th>
+                                        <th>Method</th>
+                                        <th>Transaction ID</th>
+                                        <th>Proof</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="paymentsTable">
+                                    <tr>
+                                        <td colspan="9" class="empty-state">No payments found</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination" id="paymentsPagination"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============== SETTINGS PAGE ============== -->
+            <div class="page" id="page-settings">
+                <!-- API Settings -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-key"></i> API Configuration</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="settings-form">
+                            <div class="form-row">
+                                <label>ai33.pro API Key</label>
+                                <div class="input-with-btn">
+                                    <input type="password" id="settingApiKey" class="form-input"
+                                        placeholder="sk-ai33pro-...">
+                                    <button class="btn btn-sm" onclick="togglePasswordField('settingApiKey')"
+                                        title="Toggle Password Visibility"><i class="fas fa-eye"></i></button>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <label>API Base URL</label>
+                                <input type="text" id="settingApiBase" class="form-input"
+                                    placeholder="https://api.ai33.pro">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Site Settings -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-globe"></i> Site Settings</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="settings-form">
+                            <div class="form-row">
+                                <label>Site Name</label>
+                                <input type="text" id="settingSiteName" class="form-input" placeholder="AI Tools Pro">
+                            </div>
+                            <div class="form-row">
+                                <label>Currency</label>
+                                <input type="text" id="settingCurrency" class="form-input" placeholder="PKR">
+                            </div>
+                            <div class="form-row">
+                                <label>Currency Symbol</label>
+                                <input type="text" id="settingCurrencySymbol" class="form-input" placeholder="Rs.">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Accounts -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-university"></i> Payment Accounts</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="settings-form">
+                            <div class="payment-section">
+                                <h4><i class="fas fa-mobile-alt"></i> JazzCash</h4>
+                                <div class="form-row">
+                                    <label>Account Number</label>
+                                    <input type="text" id="settingJazzcashAccount" class="form-input"
+                                        placeholder="03001234567">
+                                </div>
+                                <div class="form-row">
+                                    <label>Account Name</label>
+                                    <input type="text" id="settingJazzcashName" class="form-input"
+                                        placeholder="Account holder name">
+                                </div>
+                            </div>
+
+                            <div class="payment-section">
+                                <h4><i class="fas fa-mobile-alt"></i> Easypaisa</h4>
+                                <div class="form-row">
+                                    <label>Account Number</label>
+                                    <input type="text" id="settingEasypaisaAccount" class="form-input"
+                                        placeholder="03001234567">
+                                </div>
+                                <div class="form-row">
+                                    <label>Account Name</label>
+                                    <input type="text" id="settingEasypaisaName" class="form-input"
+                                        placeholder="Account holder name">
+                                </div>
+                            </div>
+
+                            <div class="payment-section">
+                                <h4><i class="fas fa-landmark"></i> Bank Transfer</h4>
+                                <div class="form-row">
+                                    <label>Bank Name</label>
+                                    <input type="text" id="settingBankName" class="form-input" placeholder="HBL">
+                                </div>
+                                <div class="form-row">
+                                    <label>Account Number</label>
+                                    <input type="text" id="settingBankAccountNumber" class="form-input"
+                                        placeholder="1234567890">
+                                </div>
+                                <div class="form-row">
+                                    <label>Account Title</label>
+                                    <input type="text" id="settingBankAccountTitle" class="form-input"
+                                        placeholder="Account holder name">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Change Password -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-lock"></i> Change Password</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="settings-form change-password-form">
+                            <div class="form-row">
+                                <label>Current Password</label>
+                                <input type="password" id="currentPassword" class="form-input"
+                                    placeholder="Enter current password">
+                            </div>
+                            <div class="form-row">
+                                <label>New Password</label>
+                                <input type="password" id="newPassword" class="form-input"
+                                    placeholder="Enter new password">
+                            </div>
+                            <button class="btn btn-primary" onclick="changePassword()">
+                                <i class="fas fa-save"></i> Change Password
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary btn-lg save-settings-btn" onclick="saveSettings()">
+                    <i class="fas fa-save"></i> Save All Settings
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ============== MODALS ============== -->
+
+    <!-- Edit User Modal -->
+    <div class="modal-overlay" id="userModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="userModalTitle">Edit User</h3>
+                <button class="modal-close" onclick="closeModal('userModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editUserId">
+                <div class="form-row">
+                    <label>Name</label>
+                    <input type="text" id="editUserName" class="form-input" placeholder="Full name">
+                </div>
+                <div class="form-row">
+                    <label>Email</label>
+                    <input type="email" id="editUserEmail" class="form-input" placeholder="Email address">
+                </div>
+                <div class="form-row">
+                    <label>Phone</label>
+                    <input type="text" id="editUserPhone" class="form-input" placeholder="Phone number">
+                </div>
+                <div class="form-row">
+                    <label>Credits</label>
+                    <input type="number" id="editUserCredits" class="form-input" placeholder="0">
+                </div>
+                <div class="form-row">
+                    <label for="editUserPlan">Plan</label>
+                    <select id="editUserPlan" class="form-select" aria-label="User Plan" title="User Plan"></select>
+                </div>
+                <div class="form-row">
+                    <label for="editUserStatus">Status</label>
+                    <select id="editUserStatus" class="form-select" aria-label="User Status" title="User Status">
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                        <option value="banned">Banned</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('userModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveUser()"><i class="fas fa-save"></i> Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Plan Modal -->
+    <div class="modal-overlay" id="planModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="planModalTitle">Add Plan</h3>
+                <button class="modal-close" onclick="closeModal('planModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editPlanId">
+                <div class="form-row">
+                    <label for="editPlanName">Plan Name</label>
+                    <input type="text" id="editPlanName" class="form-input" placeholder="e.g., Pro Plan">
+                </div>
+                <div class="form-row">
+                    <label for="editPlanDesc">Description</label>
+                    <textarea id="editPlanDesc" class="form-input form-textarea" placeholder="Plan description"
+                        title="Plan Description"></textarea>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-row">
+                        <label for="editPlanPrice">Price (PKR)</label>
+                        <input type="number" id="editPlanPrice" class="form-input" placeholder="0">
+                    </div>
+                    <div class="form-row">
+                        <label for="editPlanCredits">Credits</label>
+                        <input type="number" id="editPlanCredits" class="form-input" placeholder="0">
+                    </div>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-row">
+                        <label for="editPlanDuration">Duration (Days)</label>
+                        <input type="number" id="editPlanDuration" class="form-input" value="30">
+                    </div>
+                    <div class="form-row">
+                        <label for="editPlanSort">Sort Order</label>
+                        <input type="number" id="editPlanSort" class="form-input" value="0">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label for="editPlanFeatures">Features (one per line)</label>
+                    <textarea id="editPlanFeatures" class="form-input form-textarea"
+                        placeholder="Text to Speech&#10;Voice Cloning&#10;Auto Dubbing"
+                        title="Plan Features"></textarea>
+                </div>
+                <div class="form-row">
+                    <label class="checkbox-label" for="editPlanActive">
+                        <input type="checkbox" id="editPlanActive" checked> Active
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('planModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="savePlan()"><i class="fas fa-save"></i> Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Action Modal -->
+    <div class="modal-overlay" id="paymentModal">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h3>Payment Action</h3>
+                <button class="modal-close" onclick="closeModal('paymentModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="paymentActionId">
+                <div class="payment-detail" id="paymentDetail"></div>
+                <div class="form-row">
+                    <label>Admin Notes</label>
+                    <textarea id="paymentNotes" class="form-input form-textarea"
+                        placeholder="Optional notes..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-danger" onclick="processPayment('rejected')"><i class="fas fa-times"></i>
+                    Reject</button>
+                <button class="btn btn-success" onclick="processPayment('verified')"><i class="fas fa-check"></i> Verify
+                    & Add Credits</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script src="/admin/js/admin.js"></script>
+</body>
+
+</html>

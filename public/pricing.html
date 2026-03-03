@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pricing — NexusAI</title>
+    <meta name="description"
+        content="Choose a pricing plan for NexusAI. Pay with JazzCash, Easypaisa, or Bank Transfer.">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a href="/" class="nav-brand">
+            <div class="nav-brand-icon"><i class="fas fa-bolt-lightning"></i></div>
+            <span class="nav-brand-text">NexusAI</span>
+        </a>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/pricing.html" class="active">Pricing</a>
+            <a href="/#features">Features</a>
+        </div>
+        <div class="nav-auth" id="navAuth">
+            <a href="/login.html" class="nav-btn nav-btn-outline">Sign In</a>
+            <a href="/register.html" class="nav-btn nav-btn-primary">Get Started</a>
+        </div>
+    </nav>
+
+    <section class="section pricing-section-top">
+        <div class="section-header">
+            <span class="section-label">Pricing</span>
+            <h2>Simple, Transparent Pricing</h2>
+            <p>Pay locally with JazzCash, Easypaisa, or Bank Transfer. Credits never expire.</p>
+        </div>
+        <div class="pricing-grid" id="pricingGrid">
+            <!-- Plans loaded dynamically -->
+        </div>
+    </section>
+
+    <!-- Payment Modal -->
+    <div class="modal-overlay" id="paymentModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-credit-card modal-icon-purple"></i> Purchase Plan</h3>
+                <button class="modal-close" onclick="closeModal('paymentModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="selectedPlanInfo" class="plan-info-box">
+                </div>
+
+                <div class="form-group">
+                    <label>Payment Method</label>
+                    <div class="payment-methods-row">
+                        <button class="btn btn-secondary method-btn" data-method="jazzcash"
+                            onclick="selectMethod('jazzcash')"><i class="fas fa-mobile-alt"></i> JazzCash</button>
+                        <button class="btn btn-secondary method-btn" data-method="easypaisa"
+                            onclick="selectMethod('easypaisa')"><i class="fas fa-mobile-alt"></i> Easypaisa</button>
+                        <button class="btn btn-secondary method-btn" data-method="bank_transfer"
+                            onclick="selectMethod('bank_transfer')"><i class="fas fa-university"></i> Bank
+                            Transfer</button>
+                    </div>
+                </div>
+
+                <div id="accountDetails" class="account-details-box">
+                </div>
+
+                <div class="form-group">
+                    <label for="transactionId">Transaction ID / Reference</label>
+                    <input type="text" id="transactionId" class="form-input"
+                        placeholder="Enter your payment transaction ID" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="senderAccount">Your Account Number <span
+                            class="optional-hint-inline">(optional)</span></label>
+                    <input type="text" id="senderAccount" class="form-input" placeholder="Your sending account number">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('paymentModal')">Cancel</button>
+                <button class="btn btn-primary" id="submitPaymentBtn" onclick="submitPayment()" disabled>
+                    <i class="fas fa-paper-plane"></i> Submit Payment
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <footer class="footer">
+        <p>&copy; 2026 NexusAI. All rights reserved.</p>
+    </footer>
+
+    <script>
+        let selectedPlanId = null;
+        let selectedMethod = null;
+        let paymentAccounts = {};
+
+        async function loadPlans() {
+            try {
+                const res = await fetch('/api/user/plans');
+                const data = await res.json();
+                if (!data.success) return;
+
+                const grid = document.getElementById('pricingGrid');
+                grid.innerHTML = data.plans.map((p, i) => {
+                    const isPopular = i === 1;
+                    const features = Array.isArray(p.features) ? p.features : [];
+                    return `
+                        <div class="price-card ${isPopular ? 'popular' : ''}">
+                            <div class="price-card-body">
+                                <div class="price-card-header">
+                                    <span class="price-card-name">${p.name}</span>
+                                    ${isPopular ? '<span class="price-badge">★ Popular</span>' : ''}
+                                </div>
+                                <div class="price-amount">Rs. ${Number(p.price).toLocaleString()}</div>
+                                <div class="price-period">per ${p.duration_days} days</div>
+                                <div class="price-credits"><i class="fas fa-coins"></i> ${Number(p.credits).toLocaleString()} credits</div>
+                                ${p.description ? `<p class="pricing-plan-desc">${p.description}</p>` : ''}
+                                <ul class="price-features">
+                                    ${features.map(f => `<li><i class="fas fa-check"></i> ${f}</li>`).join('')}
+                                </ul>
+                            </div>
+                            <div class="price-card-footer">
+                                <button class="btn btn-primary btn-block" onclick="buyPlan(${p.id}, '${p.name}', ${p.price})">
+                                    <i class="fas fa-shopping-cart"></i> Buy Now — Rs. ${Number(p.price).toLocaleString()}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (e) { console.error(e); }
+        }
+
+        async function loadPaymentAccounts() {
+            try {
+                const res = await fetch('/api/user/payment-accounts');
+                const data = await res.json();
+                if (data.success) paymentAccounts = data.accounts;
+            } catch (e) { console.error(e); }
+        }
+
+        async function buyPlan(planId, planName, price) {
+            // Check if logged in
+            try {
+                const res = await fetch('/api/user/me', { credentials: 'include' });
+                const data = await res.json();
+                if (!data.success) {
+                    window.location.href = `/login.html?redirect=pricing&plan=${planId}`;
+                    return;
+                }
+            } catch (e) {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            selectedPlanId = planId;
+            selectedMethod = null;
+            document.querySelectorAll('.method-btn').forEach(b => b.classList.remove('btn-primary'));
+            document.querySelectorAll('.method-btn').forEach(b => b.classList.add('btn-secondary'));
+            document.getElementById('accountDetails').style.display = 'none';
+            document.getElementById('transactionId').value = '';
+            document.getElementById('senderAccount').value = '';
+            document.getElementById('submitPaymentBtn').disabled = true;
+            document.getElementById('selectedPlanInfo').innerHTML = `
+                <strong>${planName}</strong><br>
+                <span class="pricing-plan-price-text">Rs. ${Number(price).toLocaleString()}</span>
+            `;
+            document.getElementById('paymentModal').classList.add('show');
+        }
+
+        function selectMethod(method) {
+            selectedMethod = method;
+            document.querySelectorAll('.method-btn').forEach(b => {
+                b.classList.remove('btn-primary');
+                b.classList.add('btn-secondary');
+            });
+            document.querySelector(`[data-method="${method}"]`).classList.add('btn-primary');
+            document.querySelector(`[data-method="${method}"]`).classList.remove('btn-secondary');
+            document.getElementById('submitPaymentBtn').disabled = false;
+
+            // Show account details
+            const detailEl = document.getElementById('accountDetails');
+            let html = '';
+            if (method === 'jazzcash') {
+                html = `<strong>Send payment to JazzCash:</strong><br>
+                    Account: <strong>${paymentAccounts.jazzcash_account || 'N/A'}</strong><br>
+                    Name: <strong>${paymentAccounts.jazzcash_name || 'N/A'}</strong>`;
+            } else if (method === 'easypaisa') {
+                html = `<strong>Send payment to Easypaisa:</strong><br>
+                    Account: <strong>${paymentAccounts.easypaisa_account || 'N/A'}</strong><br>
+                    Name: <strong>${paymentAccounts.easypaisa_name || 'N/A'}</strong>`;
+            } else if (method === 'bank_transfer') {
+                html = `<strong>Send payment via Bank Transfer:</strong><br>
+                    Bank: <strong>${paymentAccounts.bank_name || 'N/A'}</strong><br>
+                    Account #: <strong>${paymentAccounts.bank_account_number || 'N/A'}</strong><br>
+                    Title: <strong>${paymentAccounts.bank_account_title || 'N/A'}</strong>`;
+            }
+            detailEl.innerHTML = html;
+            detailEl.style.display = 'block';
+        }
+
+        async function submitPayment() {
+            const txnId = document.getElementById('transactionId').value.trim();
+            if (!txnId) { toast('Please enter the transaction ID', 'error'); return; }
+            if (!selectedMethod) { toast('Please select a payment method', 'error'); return; }
+
+            const btn = document.getElementById('submitPaymentBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Submitting...';
+
+            try {
+                const res = await fetch('/api/user/payments', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        plan_id: selectedPlanId,
+                        method: selectedMethod,
+                        transaction_id: txnId,
+                        sender_account: document.getElementById('senderAccount').value.trim()
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    closeModal('paymentModal');
+                    toast('Payment submitted! It will be verified within 24 hours.', 'success');
+                } else {
+                    toast(data.message || 'Error submitting payment', 'error');
+                }
+            } catch (e) {
+                toast('Network error', 'error');
+            }
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Payment';
+        }
+
+        function openModal(id) { document.getElementById(id).classList.add('show'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+        function toast(msg, type = 'success') {
+            const c = document.getElementById('toastContainer');
+            const t = document.createElement('div');
+            t.className = `toast toast-${type}`;
+            const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', info: 'fa-info-circle' };
+            t.innerHTML = `<i class="fas ${icons[type] || icons.info}"></i> ${msg}`;
+            c.appendChild(t);
+            setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(50px)'; setTimeout(() => t.remove(), 300); }, 3500);
+        }
+
+        // Check auth for navbar
+        async function checkNavAuth() {
+            try {
+                const res = await fetch('/api/user/me', { credentials: 'include' });
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('navAuth').innerHTML = `
+                        <a href="/dashboard.html" class="nav-btn nav-btn-primary"><i class="fas fa-th-large"></i> Dashboard</a>
+                    `;
+                }
+            } catch (e) { }
+        }
+
+        loadPlans();
+        loadPaymentAccounts();
+        checkNavAuth();
+    </script>
+</body>
+
+</html>

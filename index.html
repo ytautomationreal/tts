@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html class="antialiased" translate="no" lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart AI Tools for Everyone | ai33.pro</title>
+    <meta name="description" content="A comprehensive platform providing AI tools for content creators. Convert text to speech, clone voices, change voices, generate music, AI dubbing and subtitle processing." />
+    <link rel="stylesheet" href="styles.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+<body>
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-inner">
+            <!-- User profile -->
+            <div class="user-profile">
+                <div class="user-avatar">Fb</div>
+                <div class="user-info">
+                    <span class="user-name">Fb Acc</span>
+                    <span class="user-email">accfb8382@gmail.com</span>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="sidebar-nav">
+                <div class="nav-group">
+                    <button class="nav-group-toggle active" id="voiceToolsToggle">
+                        <span class="nav-icon"><i class="fas fa-waveform-lines"></i>≋</span>
+                        <span>Voice tools</span>
+                        <i class="fas fa-chevron-up toggle-arrow"></i>
+                    </button>
+                    <div class="nav-group-items" id="voiceToolsItems">
+                        <a href="#" class="nav-item"><i class="fas fa-comment-dots"></i> Text to Speech</a>
+                        <a href="#" class="nav-item"><i class="fas fa-comments"></i> Text to Dialogue</a>
+                        <a href="#" class="nav-item"><i class="fas fa-microphone"></i> Clone Voices</a>
+                        <a href="#" class="nav-item"><i class="fas fa-language"></i> Auto Dubbing</a>
+                        <a href="#" class="nav-item"><i class="fas fa-exchange-alt"></i> Voice Changer</a>
+                        <a href="#" class="nav-item"><i class="fas fa-volume-off"></i> Voice Isolate</a>
+                    </div>
+                </div>
+
+                <a href="#" class="nav-item standalone"><i class="fas fa-keyboard"></i> Speech to Text</a>
+                <a href="#" class="nav-item standalone"><i class="fas fa-music"></i> Music</a>
+                <a href="#" class="nav-item standalone"><i class="fas fa-wave-square"></i> Sound Effect</a>
+                <a href="#" class="nav-item standalone"><i class="fas fa-video"></i> Video</a>
+                <a href="#" class="nav-item standalone"><i class="fas fa-image"></i> Imagen 2</a>
+                <a href="#" class="nav-item standalone"><i class="fas fa-globe"></i> Residential Proxy</a>
+                <a href="#" class="nav-item standalone"><i class="fas fa-users"></i> Shared account</a>
+                <a href="#" class="nav-item standalone"><i class="fas fa-link"></i> Affiliate program</a>
+                <a href="#" class="nav-item standalone active-page"><i class="fas fa-code"></i> API Document</a>
+            </nav>
+
+            <!-- Credits section -->
+            <div class="credits-section">
+                <div class="credits-icon">⚡</div>
+                <div class="credits-info">
+                    <span class="credits-amount">100,000</span>
+                    <span class="credits-label">Credits</span>
+                </div>
+                <button class="buy-btn">
+                    <i class="fas fa-shopping-cart"></i> Buy
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content" id="mainContent">
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="toggle-sidebar-btn" id="toggleSidebar">
+                    <i class="fas fa-columns"></i>
+                </button>
+                <button class="topbar-icon-btn"><i class="fas fa-globe"></i></button>
+                <button class="topbar-icon-btn"><i class="fas fa-cog"></i></button>
+                <button class="topbar-icon-btn"><i class="fas fa-bell"></i></button>
+                <button class="topbar-icon-btn"><i class="fas fa-download"></i></button>
+            </div>
+            <div class="topbar-center">
+                <span class="badge member-badge">Member</span>
+                <span class="badge paid-badge">Paid tier</span>
+            </div>
+            <div class="topbar-right">
+                <a href="#" class="social-icon facebook"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="social-icon"><i class="fas fa-phone"></i></a>
+                <a href="#" class="social-icon messenger"><i class="fab fa-facebook-messenger"></i></a>
+                <a href="#" class="social-icon telegram"><i class="fab fa-telegram-plane"></i></a>
+                <a href="#" class="social-icon whatsapp"><i class="fab fa-whatsapp"></i></a>
+                <a href="#" class="social-icon youtube"><i class="fab fa-youtube"></i></a>
+                <button class="topbar-icon-btn chevron-btn"><i class="fas fa-chevron-down"></i></button>
+            </div>
+        </header>
+
+        <!-- API CONTENT -->
+        <div class="api-content">
+            <!-- API Key Section -->
+            <div class="api-key-section">
+                <h3 class="api-key-label">API Key</h3>
+                <div class="api-key-row">
+                    <input type="password" class="api-key-input" id="apiKeyInput" value="sk-ai33pro-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" readonly />
+                    <button class="api-key-btn" id="toggleApiKey" title="View"><i class="fas fa-eye"></i></button>
+                    <button class="api-key-btn" id="copyApiKey" title="Copy"><i class="fas fa-copy"></i></button>
+                    <button class="api-key-btn refresh-btn" id="refreshApiKey">Refresh</button>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="api-tabs">
+                <button class="api-tab active" data-tab="elevenlabs">Elevenlabs</button>
+                <button class="api-tab" data-tab="minimax">Minimax</button>
+                <button class="api-tab" data-tab="edge">Edge</button>
+                <button class="api-tab" data-tab="proxy">Proxy</button>
+                <button class="api-tab" data-tab="imagen">Imagen</button>
+                <button class="api-tab" data-tab="common">Common</button>
+            </div>
+
+            <!-- ======================== ELEVENLABS TAB ======================== -->
+            <div class="tab-content active" id="tab-elevenlabs">
+
+                <!-- Create Speech -->
+                <div class="api-section">
+                    <h2 class="section-title">Create Speech</h2>
+                    <p class="section-desc">Converts text into speech using a voice of your choice and returns audio.</p>
+
+                    <h4 class="sub-heading">Request</h4>
+                    <div class="code-block">
+                        <button class="copy-code-btn" title="Copy"><i class="fas fa-copy"></i></button>
+<pre>curl -X POST "https://api.ai33.pro/v1/text-to-speech/<span class="highlight-var">$voice_id</span>?output_format=mp3_44100_128" \
+  -H "Content-Type: application/json" \
+  -H "xi-api-key: <span class="highlight-key">$API_KEY</span>" \
+  -d '{
+    "text": "The first move is what sets everything in motion.",
+    "model_id": "eleven_multilingual_v2",
+    "with_transcript": false, <span class="highlight-comment">// Optional, if you want to get the transcript of the audio</span>
+    "receive_url": "http://your-webhook-endpoint" <span class="highlight-comment">// Optional, if you want to receive the audio file via webhook.</span>
+  }'</pre>
+                    </div>
+
+                    <div class="params-list">
+                        <div class="param-item"><code class="param-tag">text: string</code> <span class="param-required">Required</span>. Text to convert to speech</div>
+                        <div class="param-item"><code class="param-tag">model_id: string</code> Model to use. Default: "eleven_multilingual_v2"</div>
+                        <div class="param-item"><code class="param-tag">with_transcript: boolean</code> Optional: get transcript alongside audio</div>
+                        <div class="param-item"><code class="param-tag">receive_url: string</code> Webhook URL for receiving results (optional)</div>
+                    </div>
+
+                    <h4 class="sub-heading">Success Response Example</h4>
+                    <div class="code-block">
+<pre>{
+  "success": <span class="highlight-bool">true</span>,
+  "task_id": uuid_task_id,
+  "ec_remain_credits": int_credits_remain
+}</pre>
+                    </div>
+
+                    <p class="webhook-note">Request we <code class="inline-code">POST</code> to your webhook endpoint; or you can polling the <code class="inline-code">Common / GET Task</code></p>
+
+                    <div class="code-block">
+<pre>{
+  "id": "uuid_task_id",
+  "created_at": "2025-01-01T00:00:00.000Z",
+  "status": "done",
+  "error_message": <span class="highlight-null">null</span>,
+  "credit_cost": 1,
+  "metadata": {
+    "audio_url": "https://example.com/audio.mp3",
+    "srt_url": "https://example.com/audio.srt",
+    "json_url": "https://example.com/audio.json",
+    <span class="highlight-comment">// ...each task type has different metadata</span>
+  },
+  "type": "tts"
+}</pre>
+                    </div>
+
+                    <a href="#" class="docs-link">Read Elevenlabs documentation for details →</a>
+                </div>
+
+                <!-- Dub an audio file -->
+                <div class="api-section">
+                    <h2 class="section-title">Dub an audio file</h2>
+                    <p class="section-desc">Dubs a provided audio file into given language. Returns dubbed audio & transcript (srt).</p>
+
+                    <h4 class="sub-heading">Request</h4>
+                    <div class="code-block">
+                        <button class="copy-code-btn" title="Copy"><i class="fas fa-copy"></i></button>
+<pre>curl -X POST "https://api.ai33.pro/v1/task/dubbing" \
+  -H "xi-api-key: <span class="highlight-key">$API_KEY</span>" \
+  -H "Content-Type: multipart/form-data" \
+  -F file=@&lt;file&gt; \
+  -F num_speakers="0" \
+  -F disable_voice_cloning="false" \
+  -F source_lang="<span class="highlight-var">auto</span>" \
+  -F target_lang=$target_lang \
+  -F receive_url="http://your-webhook-endpoint"</pre>
+                    </div>
+
+                    <div class="params-list">
+                        <div class="param-item"><code class="param-tag">file: File</code> only accept audio.m4a, audio.mp3 (Max: 20MB or 5 minutes)</div>
+                        <div class="param-item"><code class="param-tag">num_speakers: int</code> Default: 0. Number of speakers to use for the dubbing. Set to 0 to automatically detect the number of speakers</div>
+                        <div class="param-item"><code class="param-tag">disable_voice_cloning: boolean</code> Default: true. [BETA] Instead of using a voice clone in dubbing, use a similar voice from the ElevenLabs Voice Library.</div>
+                        <div class="param-item"><code class="param-tag">source_lang: string</code> Default: "auto" - auto detect. <i class="fas fa-question-circle info-icon"></i></div>
+                        <div class="param-item"><code class="param-tag">target_lang: string</code> The Target language to dub the content into. <i class="fas fa-question-circle info-icon"></i></div>
+                        <div class="param-item"><code class="param-tag">receive_url: string</code> We will send the <code class="inline-code">POST</code> request to your webhook endpoint with the audio and transcript file when done.</div>
+                    </div>
+
+                    <h4 class="sub-heading">Success Response Example</h4>
+                    <div class="code-block">
+<pre>{
+  "success": <span class="highlight-bool">true</span>,
+  "task_id": uuid_task_id,
+  "ec_remain_credits": int_credits_remain
+}</pre>
+                    </div>
+
+                    <p class="webhook-note">Request we <code class="inline-code">POST</code> to your webhook endpoint; or you can polling the <code class="inline-code">Common / GET Task</code></p>
+
+                    <div class="code-block">
+<pre>{
+  "id": "uuid_task_id",
+  "created_at": "2025-01-01T00:00:00.000Z",
+  "status": "done",
+  "error_message": <span class="highlight-null">null</span>,
+  "credit_cost": 1,
+  "metadata": {
+    "audio_url": "https://example.com/audio.mp3",
+    "srt_url": "https://example.com/audio.srt",
+    "json_url": "https://example.com/audio.json",
+    <span class="highlight-comment">// ...each task type has different metadata</span>
+  },
+  "type": "dubbing"
+}</pre>
+                    </div>
+                </div>
+
+                <!-- Speech To Text -->
+                <div class="api-section">
+                    <h2 class="section-title">Speech To Text</h2>
+                    <p class="section-desc">Transcribes a provided audio file and returns transcript as JSON and SRT.</p>
+
+                    <h4 class="sub-heading">Request</h4>
+                    <div class="code-block">
+                        <button class="copy-code-btn" title="Copy"><i class="fas fa-copy"></i></button>
+<pre>curl -X POST "https://api.ai33.pro/v1/task/speech-to-text" \
+  -H "xi-api-key: <span class="highlight-key">$API_KEY</span>" \
+  -H "Content-Type: multipart/form-data" \
+  -F file=@&lt;file&gt; \
+  -F receive_url="http://your-webhook-endpoint"</pre>
+                    </div>
+
+                    <div class="params-list">
+                        <div class="param-item"><code class="param-tag">file: File</code> mp3, aac, aiff, ogg, opus, wav, webm, flac, m4a (Max: 200MB)</div>
+                        <div class="param-item"><code class="param-tag">receive_url: string</code> We will send the <code class="inline-code">POST</code> request to your webhook endpoint with the transcript file when done. (optional)</div>
+                    </div>
+
+                    <h4 class="sub-heading">Success Response Example</h4>
+                    <div class="code-block">
+<pre>{
+  "success": <span class="highlight-bool">true</span>,
+  "task_id": uuid_task_id,
+  "ec_remain_credits": int_credits_remain
+}</pre>
+                    </div>
+
+                    <p class="webhook-note">Request we <code class="inline-code">POST</code> to your webhook endpoint; or you can polling the <code class="inline-code">Common / GET Task</code></p>
+
+                    <div class="code-block">
+<pre>{
+  "id": "uuid_task_id",
+  "created_at": "2025-01-01T00:00:00.000Z",
+  "status": "done",
+  "error_message": <span class="highlight-null">null</span>,
+  "credit_cost": 1,
+  "metadata": {
+    "json_url": "https://example.com/transcript.json",
+    "srt_url": "https://example.com/transcript.srt"
+    <span class="highlight-comment">// ...each task type has different metadata</span>
+  },
+  "type": "speech_to_text"
+}</pre>
+                    </div>
+                </div>
+
+                <!-- Sound Effect Generation -->
+                <div class="api-section">
+                    <h2 class="section-title">Sound Effect Generation</h2>
+                    <p class="section-desc">Generate sound effects from text prompts using ElevenLabs AI.</p>
+
+                    <h4 class="sub-heading">Request</h4>
+                    <div class="code-block">
+                        <button class="copy-code-btn" title="Copy"><i class="fas fa-copy"></i></button>
+<pre>curl -X POST "https://api.ai33.pro/v1/task/sound-effect" \
+  -H "Content-Type: application/json" \
+  -H "xi-api-key: <span class="highlight-key">$API_KEY</span>" \
+  -d '{
+    "text": "Thunder rolling with heavy rain",
+    "duration_seconds": 5.0,
+    "prompt_influence": 0.3,
+    "loop": false,
+    "model_id": "eleven_text_to_sound_v2",
+    "receive_url": "http://your-webhook-endpoint"
+  }'</pre>
+                    </div>
+
+                    <div class="params-list">
+                        <div class="param-item"><code class="param-tag">text: string</code> <span class="param-required">Required</span>. Sound effect prompt (max 450 characters)</div>
+                        <div class="param-item"><code class="param-tag">duration_seconds: number | null</code> Duration 0.5-30 seconds. Default: null (auto)</div>
+                        <div class="param-item"><code class="param-tag">prompt_influence: number</code> Prompt adherence (0-1). Default: 0.3</div>
+                        <div class="param-item"><code class="param-tag">loop: boolean</code> Create looping sound. Default: false</div>
+                        <div class="param-item"><code class="param-tag">model_id: string</code> Model to use. Default: "eleven_text_to_sound_v2"</div>
+                        <div class="param-item"><code class="param-tag">receive_url: string</code> Webhook URL for completion (optional)</div>
+                    </div>
+
+                    <h4 class="sub-heading">Credit Cost</h4>
+                    <ul class="credit-list">
+                        <li>• <code>duration_seconds:</code> null (auto): 200 credits</li>
+                        <li>• <code>duration_seconds:</code> specified: 50 credits per second</li>
+                        <li>• Minimum: 50 credits</li>
+                    </ul>
+
+                    <h4 class="sub-heading">Success Response Example</h4>
+                    <div class="code-block">
+<pre>{
+  "success": <span class="highlight-bool">true</span>,
+  "task_id": uuid_task_id,
+  "ec_remain_credits": int_credits_remain
+}</pre>
+                    </div>
+
+                    <p class="webhook-note">Request we <code class="inline-code">POST</code> to your webhook endpoint; or you can polling the <code class="inline-code">Common / GET Task</code></p>
+
+                    <div class="code-block">
+<pre>{
+  "id": "uuid_task_id",
+  "created_at": "2025-01-01T00:00:00.000Z",
+  "status": "done",
+  "error_message": <span class="highlight-null">null</span>,
+  "credit_cost": 200,
+  "metadata": {
+    "output_uri": "https://example.com/sound.mp3",
+    "character_cost": 200,
+    "duration_seconds": <span class="highlight-null">null</span>
+  },
+  "progress": 100,
+  "type": "sound_effect"
+}</pre>
+                    </div>
+                </div>
+
+                <!-- Voice Changer -->
+                <div class="api-section">
+                    <h2 class="section-title">Voice Changer (Speech-to-Speech)</h2>
+                    <p class="section-desc">Transform voice in an audio file to another voice using ElevenLabs AI.</p>
+
+                    <h4 class="sub-heading">Request</h4>
+                    <div class="code-block">
+                        <button class="copy-code-btn" title="Copy"><i class="fas fa-copy"></i></button>
+<pre>curl -X POST "https://api.ai33.pro/v1/task/voice-changer" \
+  -H "xi-api-key: <span class="highlight-key">$API_KEY</span>" \
+  -F 'file=@audio.mp3' \
+  -F 'voice_id=21m00Tcm4TlvDq8ikWAM' \
+  -F 'model_id=eleven_multilingual_sts_v2' \
+  -F 'voice_settings={"stability": 0.5, "similarity_boost": 0.75, "style": 0.2, "use_speaker_boost": true}' \
+  -F 'remove_background_noise=true'</pre>
+                    </div>
+
+                    <div class="params-list">
+                        <div class="param-item"><code class="param-tag">file: File</code> <span class="param-required">Required</span>. Audio file to transform. Formats: MP3, M4A, WAV. Max: 300MB, 5 hours</div>
+                        <div class="param-item"><code class="param-tag">voice_id: string</code> <span class="param-required">Required</span>. ID of the target voice from ElevenLabs</div>
+                        <div class="param-item"><code class="param-tag">model_id: string</code> AI model to use. Default: "eleven_multilingual_sts_v2"</div>
+                        <div class="param-item"><code class="param-tag">voice_settings: JSON string</code> Voice tuning parameters (optional):
+                            <ul class="param-sub-list">
+                                <li>• stability: 0.0-1.0 (voice stability, recommended: 0.5)</li>
+                                <li>• similarity_boost: 0.0-1.0 (voice similarity, recommended: 0.75)</li>
+                                <li>• style: 0.0-1.0 (expressiveness, recommended: 0.2)</li>
+                                <li>• use_speaker_boost: true/false (quality enhancement)</li>
+                            </ul>
+                        </div>
+                        <div class="param-item"><code class="param-tag">remove_background_noise: boolean</code> Remove background noise. Default: false</div>
+                    </div>
+
+                    <h4 class="sub-heading">Success Response Example</h4>
+                    <div class="code-block">
+<pre>{
+  "success": <span class="highlight-bool">true</span>,
+  "task_id": uuid_task_id,
+  "duration": 120.5,
+  "credit_cost": 5000,
+  "ec_remain_credits": "9500"
+}</pre>
+                    </div>
+
+                    <p class="webhook-note">Request we <code class="inline-code">POST</code> to your webhook endpoint; or you can polling the <code class="inline-code">Common / GET Task</code></p>
+
+                    <div class="code-block">
+<pre>{
+  "id": "uuid_task_id",
+  "created_at": "2025-01-01T00:00:00.000Z",
+  "status": "done",
+  "error_message": <span class="highlight-null">null</span>,
+  "credit_cost": 5000,
+  "metadata": {
+    "audio_url": "https://example.com/transformed.mp3"
+  },
+  "type": "voice_changer"
+}</pre>
+                    </div>
+                </div>
+
+                <!-- Voice Isolate -->
+                <div class="api-section">
+                    <h2 class="section-title">Voice Isolate</h2>
+                    <p class="section-desc">Isolate voice from background noise in an audio file using ElevenLabs AI.</p>
+
+                    <h4 class="sub-heading">Request</h4>
+                    <div class="code-block">
+                        <button class="copy-code-btn" title="Copy"><i class="fas fa-copy"></i></button>
+<pre>curl -X POST "https://api.ai33.pro/v1/task/voice-isolate" \
+  -H "xi-api-key: <span class="highlight-key">$API_KEY</span>" \
+  -F 'file=@audio.mp3'</pre>
+                    </div>
+
+                    <div class="params-list">
+                        <div class="param-item"><code class="param-tag">file: File</code> <span class="param-required">Required</span>. Audio file to isolate voice from. Formats: MP3, M4A, WAV. Max: 300MB, 5 hours. Min: 5 seconds</div>
+                    </div>
+
+                    <h4 class="sub-heading">Success Response Example</h4>
+                    <div class="code-block">
+<pre>{
+  "success": <span class="highlight-bool">true</span>,
+  "task_id": uuid_task_id,
+  "ec_remain_credits": int_credits_remain
+}</pre>
+                    </div>
+
+                    <p class="webhook-note">Request we <code class="inline-code">POST</code> to your webhook endpoint; or you can polling the <code class="inline-code">Common / GET Task</code></p>
+
+                    <div class="code-block">
+<pre>{
+  "id": "uuid",
+  "status": "done",
+  "progress": 100,
+  "output_uri": "https://storage.example.com/isolated.mp3",
+  "metadata": {
+    "file_name": "audio.mp3",
+    "duration": 10.5
+  }
+}</pre>
+                    </div>
+                </div>
+
+                <!-- List Models -->
+                <div class="api-section">
+                    <h2 class="section-title">List Models</h2>
+                    <p class="section-desc">Retrieve available voice synthesis models.</p>
+
+                    <div class="code-block">
+                        <button class="copy-code-btn" title="Copy"><i class="fas fa-copy"></i></button>
+<pre>curl "https://api.ai33.pro/v1/models" \
+  -H "Content-Type: application/json" \
+  -H "xi-api-key: <span class="highlight-key">$API_KEY</span>"</pre>
+                    </div>
+                </div>
+
+                <!-- List Recommended Voices -->
+                <div class="api-section">
+                    <h2 class="section-title">List Recommended Voices</h2>
+                    <p class="section-desc">Gets a list of all available voices for a user with search, filtering and pagination.</p>
+
+                    <div class="code-block">
+                        <button class="copy-code-btn" title="Copy"><i class="fas fa-copy"></i></button>
+<pre>curl "https://api.ai33.pro/v2/voices" \
+  -H "xi-api-key: <span class="highlight-key">$API_KEY</span>"</pre>
+                    </div>
+
+                    <a href="#" class="docs-link">Read Elevenlabs documentation for details →</a>
+                </div>
+
+                <!-- List Shared Voices -->
+                <div class="api-section">
+                    <h2 class="section-title">List Shared Voices</h2>
+                    <p class="section-desc">Retrieves a list of shared voices.</p>
+
+                    <div class="code-block">
+                        <button class="copy-code-btn" title="Copy"><i class="fas fa-copy"></i></button>
+<pre>curl "https://api.ai33.pro/v1/shared-voices" \
+  -H "xi-api-key: <span class="highlight-key">$API_KEY</span>"</pre>
+                    </div>
+
+                    <a href="#" class="docs-link">Read Elevenlabs documentation for details →</a>
+                </div>
+
+            </div>
+
+            <!-- ======================== MINIMAX TAB ======================== -->
+            <div class="tab-content" id="tab-minimax">
+
+                <!-- Text-to-Speech -->
+                <div class="api-section">
+                    <h2 class="section-title">Text-to-Speech</h2>
+                    <p class="section-desc">Convert text to speech using Minimax TTS engine.</p>
+
+                    <h4 class="sub-heading">Request</h4>
+                    <div class="code-block">
+                        <button class="copy-code-btn" title="Copy"><i class="fas fa-copy"></i></button>
+<pre>curl -X POST "https://api.ai33.pro/v1m/task/text-to-speech" \
+  -H "Content-Type: application/json" \
+  -H "xi-api-key: <span class="highlight-key">$API_KEY</span>" \
+  -d '{
+    "text": "The first move is what sets everything in motion.",
+    "model": "speech-02-hd",
+    "voice_setting.voice_id": "Calm_Woman",
+    "language_boost": "auto",
+    "voice_setting.vol": 1,
+    "voice_setting.pitch": 0,
+    "voice_setting.speed": 1,
+    "with_transcript": false, <span class="highlight-comment">// optional, if you want to get the transcript of the audio</span>
+    "receive_url": "http://your-webhook-endpoint" <span class="highlight-comment">// optional, if you want to receive the audio file via webhook.</span>
+  }'</pre>
+                    </div>
+
+                    <div class="params-list">
+                        <div class="param-item"><code class="param-tag">text: string</code> <span class="param-required">Required</span>: Text to convert to speech</div>
+                        <div class="param-item"><code class="param-tag">model: string</code> TTS model (turbo models cost 0.6x credits) (see: API: common endpoint.)</div>
+                        <div class="param-item"><code class="param-tag">voice_setting.voice_id: string</code> Your Voice ID</div>
+                        <div class="param-item"><code class="param-tag">language_boost: string</code> Language boost. Default: Auto (see: API: common endpoint.)</div>
+                        <div class="param-item"><code class="param-tag">voice_setting.vol: number</code> Volume, Default: 1 (Min: 0.5, Max: 2.0)</div>
+                        <div class="param-item"><code class="param-tag">voice_setting.pitch: number</code> Pitch, Default: 0 (Min: -12, Max: 12)</div>
+                        <div class="param-item"><code class="param-tag">voice_setting.speed: number</code> Speed, Default: 1 (Min: 0.01, Max: 10.00)</div>
+                        <div class="param-item"><code class="param-tag">receive_url: string</code> Optional: Webhook URL to receive the audio file</div>
+                    </div>
+
+                    <h4 class="sub-heading">Success Response Example</h4>
+                    <div class="code-block">
+<pre>{
+  "success": <span class="highlight-bool">true</span>,
+  "task_id": uuid_task_id,
+  "ec_remain_credits": int_credits_remain
+}</pre>
+                    </div>
+
+                    <p class="webhook-note">Request we <code class="inline-code">POST</code> to your webhook endpoint; or you can polling the <code class="inline-code">Common / GET Task</code></p>
+
+                    <div class="code-block">
+<pre>{
+  "id": "uuid_task_id",
+  "created_at": "2025-01-01T00:00:00.000Z",
+  "status": "done",
+  "error_message": <span class="highlight-null">null</span>,
+  "credit_cost": 1,
+  "metadata": {
+    "audio_url": "https://example.com/audio.mp3",
+    "srt_url": "https://example.com/audio.srt",
+  },
+  "type": "minimax_tts"
+}</pre>
+                    </div>
+                </div>
+
+                <!-- Voice Cloning -->
+                <div class="api-section">
+                    <h2 class="section-title">Voice Cloning</h2>
+                    <p class="section-desc">Clone a voice from an audio file using Minimax.</p>
+
+                    <h4 class="sub-heading">Clone a Voice</h4>
+                    <div class="code-block">
+                        <button class="copy-code-btn" title="Copy"><i class="fas fa-copy"></i></button>
+<pre>curl -X POST "https://api.ai33.pro/v1m/voice/clone" \
+  -H "xi-api-key: <span class="highlight-key">$API_KEY</span>" \
+  -H "Content-Type: multipart/form-data" \
+  -F file=@&lt;file&gt; \
+  -F voice_id="my-custom-voice"</pre>
+                    </div>
+
+                    <h4 class="sub-heading">List Cloned Voices</h4>
+                    <div class="code-block">
+                        <button class="copy-code-btn" title="Copy"><i class="fas fa-copy"></i></button>
+<pre>curl "https://api.ai33.pro/v1m/voice/clone" \
+  -H "xi-api-key: <span class="highlight-key">$API_KEY</span>"</pre>
+                    </div>
+
+                    <h4 class="sub-heading">Delete Cloned Voice</h4>
+                    <div class="code-block">
+                        <button class="copy-code-btn" title="Copy"><i class="fas fa-copy"></i></button>
+<pre>curl -X DELETE "https://api.ai33.pro/v1m/voice/clone/<span class="highlight-var">{id}</span>" \
+  -H "xi-api-key: <span class="highlight-key">$API_KEY</span>"</pre>
+                    </div>
+                </div>
+
+                <!-- Music Generation -->
+                <div class="api-section">
+                    <h2 class="section-title">Music Generation</h2>
+                    <p class="section-desc">Generate music using Minimax AI with various styles and moods.</p>
+
+                    <h4 class="sub-heading">Request</h4>
+                    <div class="code-block">
+                        <button class="copy-code-btn" title="Copy"><i class="fas fa-copy"></i></button>
+<pre>curl -X POST "https://api.ai33.pro/v1m/task/music-generation" \
+  -H "Content-Type: application/json" \
+  -H "xi-api-key: <span class="highlight-key">$API_KEY</span>" \
+  -d '{
+    "prompt": "A calm piano melody with soft strings",
+    "style_id": 1,
+    "mood_id": 1,
+    "scenario_id": 1,
+    "duration": 30,
+    "receive_url": "http://your-webhook-endpoint"
+  }'</pre>
+                    </div>
+
+                    <div class="params-list">
+                        <div class="param-item"><code class="param-tag">prompt: string</code> <span class="param-required">Required</span>. Music description prompt</div>
+                        <div class="param-item"><code class="param-tag">style_id: number</code> Music style ID (1-18)</div>
+                        <div class="param-item"><code class="param-tag">mood_id: number</code> Music mood ID (1-18)</div>
+                        <div class="param-item"><code class="param-tag">scenario_id: number</code> Music scenario ID (1-18)</div>
+                        <div class="param-item"><code class="param-tag">duration: number</code> Duration in seconds</div>
+                        <div class="param-item"><code class="param-tag">receive_url: string</code> Webhook URL for completion (optional)</div>
+                    </div>
+
+                    <h4 class="sub-heading">Success Response Example</h4>
+                    <div class="code-block">
+<pre>{
+  "success": <span class="highlight-bool">true</span>,
+  "task_id": uuid_task_id,
+  "ec_remain_credits": int_credits_remain
+}</pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======================== EDGE TAB ======================== -->
+            <div class="tab-content" id="tab-edge">
+
+                <!-- Standard TTS -->
+                <div class="api-section">
+                    <h2 class="section-title">Standard TTS</h2>
+                    <p class="section-desc">Convert text to speech using Edge TTS engine.</p>
+
+                    <h4 class="sub-heading">Request</h4>
+                    <div class="code-block">
+                        <button class="copy-code-btn" title="Copy"><i class="fas fa-copy"></i></button>
+<pre>curl -X POST "https://api.ai33.pro/v1e/task/text-to-speech" \
+  -H "Content-Type: application/json" \
+  -H "xi-api-key: <span class="highlight-key">$API_KEY</span>" \
+  -d '{
+    "text": "The first move is what sets everything in motion.",
+    "voice": "en-US-AriaNeural",
+    "speed": 1.0,
+    "with_transcript": false,
+    "receive_url": "http://your-webhook-endpoint"
+  }'</pre>
+                    </div>
+
+                    <div class="params-list">
+                        <div class="param-item"><code class="param-tag">text: string</code> <span class="param-required">Required</span>. Text to convert to speech</div>
+                        <div class="param-item"><code class="param-tag">voice: string</code> Edge TTS voice name. Default: "en-US-AriaNeural"</div>
+                        <div class="param-item"><code class="param-tag">speed: number</code> Speed multiplier. Default: 1.0</div>
+                        <div class="param-item"><code class="param-tag">with_transcript: boolean</code> Include transcript. Default: false</div>
+                        <div class="param-item"><code class="param-tag">receive_url: string</code> Webhook URL for completion (optional)</div>
+                    </div>
+
+                    <h4 class="sub-heading">Success Response Example</h4>
+                    <div class="code-block">
+<pre>{
+  "success": <span class="highlight-bool">true</span>,
+  "task_id": uuid_task_id,
+  "ec_remain_credits": int_credits_remain
+}</pre>
+                    </div>
+
+                    <p class="webhook-note">Request we <code class="inline-code">POST</code> to your webhook endpoint; or you can polling the <code class="inline-code">Common / GET Task</code></p>
+
+                    <div class="code-block">
+<pre>{
+  "id": "uuid_task_id",
+  "created_at": "2025-01-01T00:00:00.000Z",
+  "status": "done",
+  "error_message": <span class="highlight-null">null</span>,
+  "credit_cost": 1,
+  "metadata": {
+    "audio_url": "https://example.com/audio.mp3",
+    "srt_url": "https://example.com/audio.srt",
+  },
+  "type": "edge_tts"
+}</pre>
+                    </div>
+                </div>
+
+                <!-- List Edge Voices -->
+                <div class="api-section">
+                    <h2 class="section-title">List Edge Voices</h2>
+                    <p class="section-desc">Get a list of all available Edge TTS voices.</p>
+
+                    <div class="code-block">
+                        <button class="copy-code-btn" title="Copy"><i class="fas fa-copy"></i></button>
+<pre>curl "https://api.ai33.pro/v1e/voices" \
+  -H "xi-api-key: <span class="highlight-key">$API_KEY</span>"</pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======================== PROXY TAB ======================== -->
+            <div class="tab-content" id="tab-proxy">
+
+                <!-- Purchase Proxy -->
+                <div class="api-section">
+                    <h2 class="section-title">Purchase Proxy</h2>
+                    <p class="section-desc">Purchase residential proxies with specified TTL and quantity.</p>
+
+                    <h4 class="sub-heading">Request</h4>
+                    <div class="code-block">
+                        <button class="copy-code-btn" title="Copy"><i class="fas fa-copy"></i></button>
+<pre>curl -X POST "https://api.ai33.pro/v1p/proxy/purchase" \
+  -H "Content-Type: application/json" \
+  -H "xi-api-key: <span class="highlight-key">$API_KEY</span>" \
+  -d '{
+    "ttl": 3600,
+    "quantity": 1,
+    "location": "us"
+  }'</pre>
+                    </div>
+
+                    <div class="params-list">
+                        <div class="param-item"><code class="param-tag">ttl: number</code> <span class="param-required">Required</span>. Time-to-live in seconds</div>
+                        <div class="param-item"><code class="param-tag">quantity: number</code> <span class="param-required">Required</span>. Number of proxies to purchase</div>
+                        <div class="param-item"><code class="param-tag">location: string</code> Proxy location code (optional)</div>
+                    </div>
+
+                    <h4 class="sub-heading">Success Response Example</h4>
+                    <div class="code-block">
+<pre>{
+  "success": <span class="highlight-bool">true</span>,
+  "data": [
+    {
+      "proxy": "http://user:pass@ip:port",
+      "expires_at": "2025-01-01T01:00:00.000Z"
+    }
+  ],
+  "ec_remain_credits": int_credits_remain
+}</pre>
+                    </div>
+                </div>
+
+                <!-- List Proxies -->
+                <div class="api-section">
+                    <h2 class="section-title">List Proxies</h2>
+                    <p class="section-desc">Get a list of all active proxies.</p>
+
+                    <div class="code-block">
+                        <button class="copy-code-btn" title="Copy"><i class="fas fa-copy"></i></button>
+<pre>curl "https://api.ai33.pro/v1p/proxy/list" \
+  -H "xi-api-key: <span class="highlight-key">$API_KEY</span>"</pre>
+                    </div>
+                </div>
+
+                <!-- List Locations -->
+                <div class="api-section">
+                    <h2 class="section-title">List Proxy Locations</h2>
+                    <p class="section-desc">Get available proxy locations.</p>
+
+                    <div class="code-block">
+                        <button class="copy-code-btn" title="Copy"><i class="fas fa-copy"></i></button>
+<pre>curl "https://api.ai33.pro/v1p/proxy/locations" \
+  -H "xi-api-key: <span class="highlight-key">$API_KEY</span>"</pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======================== IMAGEN TAB ======================== -->
+            <div class="tab-content" id="tab-imagen">
+
+                <!-- Image Generation -->
+                <div class="api-section">
+                    <h2 class="section-title">Image Generation</h2>
+                    <p class="section-desc">Generate images using Google Imagen AI.</p>
+
+                    <h4 class="sub-heading">Request</h4>
+                    <div class="code-block">
+                        <button class="copy-code-btn" title="Copy"><i class="fas fa-copy"></i></button>
+<pre>curl -X POST "https://api.ai33.pro/v1i/task/imagen" \
+  -H "Content-Type: application/json" \
+  -H "xi-api-key: <span class="highlight-key">$API_KEY</span>" \
+  -d '{
+    "prompt": "A beautiful sunset over ocean with vibrant colors",
+    "aspect_ratio": "16:9",
+    "resolution": "1024x1024",
+    "negative_prompt": "blurry, low quality",
+    "lora_weights": null,
+    "receive_url": "http://your-webhook-endpoint"
+  }'</pre>
+                    </div>
+
+                    <div class="params-list">
+                        <div class="param-item"><code class="param-tag">prompt: string</code> <span class="param-required">Required</span>. Image description prompt</div>
+                        <div class="param-item"><code class="param-tag">aspect_ratio: string</code> Image aspect ratio. Default: "1:1"</div>
+                        <div class="param-item"><code class="param-tag">resolution: string</code> Image resolution. Default: "1024x1024"</div>
+                        <div class="param-item"><code class="param-tag">negative_prompt: string</code> Negative prompt for things to avoid (optional)</div>
+                        <div class="param-item"><code class="param-tag">lora_weights: string | null</code> LoRA weights for style customization (optional)</div>
+                        <div class="param-item"><code class="param-tag">receive_url: string</code> Webhook URL for completion (optional)</div>
+                    </div>
+
+                    <h4 class="sub-heading">Success Response Example</h4>
+                    <div class="code-block">
+<pre>{
+  "success": <span class="highlight-bool">true</span>,
+  "task_id": uuid_task_id,
+  "ec_remain_credits": int_credits_remain
+}</pre>
+                    </div>
+                </div>
+
+                <!-- List Models -->
+                <div class="api-section">
+                    <h2 class="section-title">List Imagen Models</h2>
+                    <p class="section-desc">Retrieve available image generation models.</p>
+
+                    <div class="code-block">
+                        <button class="copy-code-btn" title="Copy"><i class="fas fa-copy"></i></button>
+<pre>curl "https://api.ai33.pro/v1i/models" \
+  -H "xi-api-key: <span class="highlight-key">$API_KEY</span>"</pre>
+                    </div>
+                </div>
+
+                <!-- Price Check -->
+                <div class="api-section">
+                    <h2 class="section-title">Check Imagen Price</h2>
+                    <p class="section-desc">Get credit cost for image generation with given parameters.</p>
+
+                    <div class="code-block">
+                        <button class="copy-code-btn" title="Copy"><i class="fas fa-copy"></i></button>
+<pre>curl -X POST "https://api.ai33.pro/v1i/price" \
+  -H "Content-Type: application/json" \
+  -H "xi-api-key: <span class="highlight-key">$API_KEY</span>" \
+  -d '{
+    "resolution": "1024x1024",
+    "aspect_ratio": "1:1"
+  }'</pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======================== COMMON TAB ======================== -->
+            <div class="tab-content" id="tab-common">
+
+                <!-- Get Task -->
+                <div class="api-section">
+                    <h2 class="section-title">Get Task Status</h2>
+                    <p class="section-desc">Get the status and result of a task by its ID.</p>
+
+                    <h4 class="sub-heading">Request</h4>
+                    <div class="code-block">
+                        <button class="copy-code-btn" title="Copy"><i class="fas fa-copy"></i></button>
+<pre>curl "https://api.ai33.pro/v1/task/<span class="highlight-var">{id}</span>" \
+  -H "Content-Type: application/json" \
+  -H "xi-api-key: <span class="highlight-key">$API_KEY</span>"</pre>
+                    </div>
+
+                    <h4 class="sub-heading">Success Response Example</h4>
+                    <div class="code-block">
+<pre>{
+  "id": "uuid_task_id",
+  "created_at": "2025-01-01T00:00:00.000Z",
+  "status": "done",
+  "error_message": <span class="highlight-null">null</span>,
+  "credit_cost": 1,
+  "metadata": {
+    "audio_url": "https://example.com/audio.mp3",
+    "srt_url": "https://example.com/audio.srt",
+    "json_url": "https://example.com/audio.json",
+    <span class="highlight-comment">// ...each task type has different metadata</span>
+  },
+  "type": "tts",
+  "progress": 100
+}</pre>
+                    </div>
+                </div>
+
+                <!-- List Tasks -->
+                <div class="api-section">
+                    <h2 class="section-title">List Tasks</h2>
+                    <p class="section-desc">List current user's tasks with pagination and optional type filter.</p>
+
+                    <h4 class="sub-heading">Request</h4>
+                    <div class="code-block">
+                        <button class="copy-code-btn" title="Copy"><i class="fas fa-copy"></i></button>
+<pre>curl "https://api.ai33.pro/v1/tasks?page=1&limit=20&type=tts" \
+  -H "Content-Type: application/json" \
+  -H "xi-api-key: <span class="highlight-key">$API_KEY</span>"</pre>
+                    </div>
+
+                    <div class="params-list">
+                        <p>Query params:</p>
+                        <div class="param-item">- <strong>page</strong>: number (default 1)</div>
+                        <div class="param-item">- <strong>limit</strong>: number (1-100, default 20)</div>
+                        <div class="param-item">- <strong>type</strong>: optional task type filter (e.g., "tts", "dubbing", "minimax_tts")</div>
+                    </div>
+
+                    <h4 class="sub-heading">Success Response Example</h4>
+                    <div class="code-block">
+<pre>{
+  "success": <span class="highlight-bool">true</span>,
+  "data": [
+    {
+      "id": "uuid_task_id",
+      "created_at": "2025-01-01T00:00:00.000Z",
+      "status": "doing",
+      "error_message": <span class="highlight-null">null</span>,
+      "credit_cost": 1,
+      "metadata": {
+        "audio_url": "https://example.com/audio.mp3",
+        "srt_url": "https://example.com/audio.srt",
+        "json_url": "https://example.com/audio.json",
+        <span class="highlight-comment">// ...each task type has different metadata</span>
+      },
+      "type": "tts",
+      "progress": 60
+    }
+  ],
+  "page": 1,
+  "limit": 20,
+  "total": 42
+}</pre>
+                    </div>
+                </div>
+
+                <!-- Delete Task -->
+                <div class="api-section">
+                    <h2 class="section-title">Delete Task</h2>
+                    <p class="section-desc">Delete tasks and get refund (if available).</p>
+
+                    <h4 class="sub-heading">Request</h4>
+                    <div class="code-block">
+                        <button class="copy-code-btn" title="Copy"><i class="fas fa-copy"></i></button>
+<pre>curl -X POST "https://api.ai33.pro/v1/task/delete" \
+  -H "Content-Type: application/json" \
+  -H "xi-api-key: <span class="highlight-key">$API_KEY</span>" \
+  --data-raw '{"task_ids":["uuid_task_id"]}'</pre>
+                    </div>
+
+                    <h4 class="sub-heading">Success Response Example</h4>
+                    <div class="code-block">
+<pre>{
+  "success": <span class="highlight-bool">true</span>,
+  "refund_credits": 100
+}</pre>
+                    </div>
+                </div>
+
+                <!-- Get Credits -->
+                <div class="api-section">
+                    <h2 class="section-title">Get Credits</h2>
+                    <p class="section-desc">Returns total available credits of current user.</p>
+
+                    <div class="code-block">
+                        <button class="copy-code-btn" title="Copy"><i class="fas fa-copy"></i></button>
+<pre>curl "https://api.ai33.pro/v1/credits" \
+  -H "Content-Type: application/json" \
+  -H "xi-api-key: <span class="highlight-key">$API_KEY</span>"</pre>
+                    </div>
+
+                    <h4 class="sub-heading">Success Response Example</h4>
+                    <div class="code-block">
+<pre>{
+  "success": <span class="highlight-bool">true</span>,
+  "credits": 123
+}</pre>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Chat widget (decorative) -->
+    <div class="chat-widget">
+        <i class="fas fa-comment"></i>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

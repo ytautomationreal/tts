@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — NexusAI</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        /* -- Voice Picker Modal -- */
+        .voice-picker-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 500;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .voice-picker-overlay.show {
+            display: flex;
+        }
+
+        .voice-picker {
+            background: #0e0e28;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 720px;
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            animation: modalIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .voice-picker-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .voice-picker-header h3 {
+            font-size: 16px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .voice-picker-close {
+            font-size: 20px;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 8px;
+        }
+
+        .voice-picker-close:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        /* Engine tabs */
+        .engine-tabs {
+            display: flex;
+            gap: 2px;
+            padding: 14px 24px 0;
+        }
+
+        .engine-tab {
+            padding: 10px 20px;
+            border-radius: 8px 8px 0 0;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--text-muted);
+            background: transparent;
+            border: 1px solid transparent;
+            border-bottom: none;
+            transition: all 0.2s;
+        }
+
+        .engine-tab:hover {
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .engine-tab.active {
+            color: var(--primary-light);
+            background: rgba(124, 58, 237, 0.08);
+            border-color: rgba(124, 58, 237, 0.15);
+        }
+
+        .engine-tab .engine-badge {
+            font-size: 9px;
+            padding: 2px 6px;
+            border-radius: 8px;
+            margin-left: 6px;
+            background: rgba(124, 58, 237, 0.12);
+            color: var(--primary-light);
+            font-weight: 700;
+        }
+
+        /* Filters */
+        .voice-filters {
+            display: flex;
+            gap: 8px;
+            padding: 14px 24px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .voice-filter-btn {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+
+        .voice-filter-btn:hover {
+            border-color: var(--border-hover);
+            color: var(--text);
+        }
+
+        .voice-filter-btn.active {
+            background: var(--primary-ghost);
+            border-color: rgba(124, 58, 237, 0.25);
+            color: var(--primary-light);
+        }
+
+        .voice-search {
+            flex: 1;
+            min-width: 160px;
+            padding: 7px 14px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 20px;
+            color: var(--text);
+            font-size: 12px;
+            outline: none;
+        }
+
+        .voice-search:focus {
+            border-color: var(--primary);
+        }
+
+        /* Voice grid */
+        .voice-grid {
+            padding: 8px 24px 18px;
+            overflow-y: auto;
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            align-content: start;
+        }
+
+        .voice-grid::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .voice-grid::-webkit-scrollbar-thumb {
+            background: rgba(124, 58, 237, 0.25);
+            border-radius: 3px;
+        }
+
+        .voice-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .voice-item:hover {
+            background: rgba(124, 58, 237, 0.06);
+            border-color: rgba(124, 58, 237, 0.15);
+        }
+
+        .voice-item.selected {
+            background: rgba(124, 58, 237, 0.08);
+            border-color: rgba(124, 58, 237, 0.3);
+            box-shadow: 0 0 15px rgba(124, 58, 237, 0.08);
+        }
+
+        .voice-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .voice-avatar.male {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(59, 130, 246, 0.05));
+            color: #60a5fa;
+        }
+
+        .voice-avatar.female {
+            background: linear-gradient(135deg, rgba(236, 72, 153, 0.15), rgba(236, 72, 153, 0.05));
+            color: #f472b6;
+        }
+
+        .voice-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .voice-name {
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .voice-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+            display: flex;
+            gap: 8px;
+            margin-top: 2px;
+        }
+
+        .voice-meta span {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .voice-desc {
+            font-size: 11px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 1px;
+        }
+
+        /* Selected voice display */
+        .selected-voice-display {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .selected-voice-display:hover {
+            border-color: rgba(124, 58, 237, 0.2);
+            background: rgba(124, 58, 237, 0.03);
+        }
+
+        .selected-voice-display .voice-name {
+            font-size: 14px;
+        }
+
+        .selected-voice-display .change-btn {
+            margin-left: auto;
+            font-size: 12px;
+            color: var(--primary-light);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .voice-desc-small {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Engine Selector Buttons */
+        .engine-selector {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .engine-btn {
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: var(--text-secondary);
+            transition: all 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .engine-btn:hover {
+            border-color: var(--border-hover);
+            color: var(--text);
+            background: rgba(124, 58, 237, 0.04);
+        }
+
+        .engine-btn.active {
+            background: rgba(124, 58, 237, 0.1);
+            border-color: rgba(124, 58, 237, 0.3);
+            color: var(--primary-light);
+            box-shadow: 0 0 15px rgba(124, 58, 237, 0.1);
+        }
+
+        .engine-label {
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.6;
+        }
+
+        .engine-btn.active .engine-label {
+            opacity: 1;
+            color: var(--success);
+        }
+
+        /* Range Slider */
+        .range-slider {
+            width: 100%;
+            accent-color: var(--primary);
+            height: 4px;
+        }
+
+        /* Character Counter */
+        .char-counter {
+            text-align: right;
+            margin-top: 4px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Cost Label */
+        .cost-label {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* Audio Result Card */
+        .audio-result {
+            margin-top: 16px;
+            padding: 20px;
+            background: rgba(124, 58, 237, 0.04);
+            border: 1px solid rgba(124, 58, 237, 0.12);
+            border-radius: 12px;
+        }
+
+        .audio-result.processing {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .processing-indicator {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+        }
+
+        .processing-indicator .spinner {
+            width: 28px;
+            height: 28px;
+        }
+
+        .processing-indicator p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .audio-result.error-result {
+            background: rgba(239, 68, 68, 0.06);
+            border-color: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .audio-result.error-result p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .audio-result audio {
+            width: 100%;
+            margin-top: 10px;
+            border-radius: 8px;
+        }
+
+        /* Generation History */
+        .gen-history-card {
+            margin-top: 16px;
+        }
+
+        .gen-history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .gen-history-item {
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 10px;
+            transition: all 0.2s;
+        }
+
+        .gen-history-item.latest {
+            background: rgba(124, 58, 237, 0.05);
+            border-color: rgba(124, 58, 237, 0.15);
+        }
+
+        .gen-history-item:hover {
+            background: rgba(124, 58, 237, 0.04);
+        }
+
+        .gen-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+        }
+
+        .gen-voice {
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .gen-engine {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: rgba(124, 58, 237, 0.1);
+            color: var(--primary-light);
+        }
+
+        .gen-time {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-left: auto;
+        }
+
+        .gen-text {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .gen-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .gen-controls audio {
+            width: 100%;
+            height: 36px;
+            border-radius: 8px;
+        }
+
+        .gen-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        /* Badge variants */
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.15);
+        }
+
+        .badge-success {
+            background: rgba(34, 197, 94, 0.1);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.15);
+        }
+
+        /* Spinner */
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dash-layout">
+        <!-- Sidebar -->
+        <aside class="dash-sidebar">
+            <div class="dash-sidebar-brand">
+                <a href="/">
+                    <div class="nav-brand-icon"><i class="fas fa-bolt-lightning"></i></div>
+                    <span class="dash-sidebar-brand-text">NexusAI</span>
+                </a>
+            </div>
+            <nav class="dash-sidebar-nav">
+                <div class="dash-nav-label">Overview</div>
+                <div class="dash-nav-link active" data-page="overview" onclick="navigateTo('overview')">
+                    <i class="fas fa-th-large"></i> Dashboard
+                </div>
+
+                <div class="dash-nav-label">AI Tools</div>
+                <div class="dash-nav-link" data-page="tts" onclick="navigateTo('tts')">
+                    <i class="fas fa-microphone"></i> Text to Speech
+                </div>
+                <div class="dash-nav-link" data-page="dialogue" onclick="navigateTo('dialogue')">
+                    <i class="fas fa-comments"></i> Text to Dialogue
+                </div>
+                <div class="dash-nav-link" data-page="clone" onclick="navigateTo('clone')">
+                    <i class="fas fa-clone"></i> Voice Cloning
+                </div>
+                <div class="dash-nav-link" data-page="dubbing" onclick="navigateTo('dubbing')">
+                    <i class="fas fa-language"></i> Auto Dubbing
+                </div>
+                <div class="dash-nav-link" data-page="imagegen" onclick="navigateTo('imagegen')">
+                    <i class="fas fa-image"></i> Image Gen
+                </div>
+
+                <div class="dash-nav-label">Account</div>
+                <div class="dash-nav-link" data-page="billing" onclick="navigateTo('billing')">
+                    <i class="fas fa-receipt"></i> Billing
+                </div>
+                <div class="dash-nav-link" data-page="settings" onclick="navigateTo('settings')">
+                    <i class="fas fa-cog"></i> Settings
+                </div>
+            </nav>
+            <div class="dash-sidebar-footer">
+                <div class="dash-user-info">
+                    <div class="dash-user-avatar"><i class="fas fa-user"></i></div>
+                    <div>
+                        <span class="dash-user-name" id="userName">User</span>
+                        <span class="dash-user-email" id="userEmail">email@example.com</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main -->
+        <div class="dash-main">
+            <div class="dash-topbar">
+                <h1 id="pageTitle">Dashboard</h1>
+                <div class="dash-credits-pill">
+                    <i class="fas fa-coins"></i>
+                    <span id="creditCount">0</span> credits
+                </div>
+            </div>
+
+            <div class="dash-content">
+
+                <!-- ==================== OVERVIEW ==================== -->
+                <div class="dash-page active" id="page-overview">
+                    <div class="dash-stats">
+                        <div class="dash-stat-card">
+                            <div class="dash-stat-icon purple"><i class="fas fa-coins"></i></div>
+                            <div>
+                                <div class="dash-stat-value" id="statCredits">0</div>
+                                <div class="dash-stat-label">Credits Remaining</div>
+                            </div>
+                        </div>
+                        <div class="dash-stat-card">
+                            <div class="dash-stat-icon blue"><i class="fas fa-chart-bar"></i></div>
+                            <div>
+                                <div class="dash-stat-value" id="statUsage">0</div>
+                                <div class="dash-stat-label">Total Generations</div>
+                            </div>
+                        </div>
+                        <div class="dash-stat-card">
+                            <div class="dash-stat-icon green"><i class="fas fa-crown"></i></div>
+                            <div>
+                                <div class="dash-stat-value" id="statPlan">No Plan</div>
+                                <div class="dash-stat-label">Current Plan</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tool-card">
+                        <div class="tool-card-header">
+                            <h3><i class="fas fa-clock"></i> Recent Activity</h3>
+                        </div>
+                        <div class="tool-card-body tool-card-body-flush">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Service</th>
+                                        <th>Credits</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentUsageTable">
+                                    <tr>
+                                        <td colspan="4" class="empty-state">No activity yet. Try one of our AI tools!
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="dash-quick-access">
+                        <p>Quick Access</p>
+                        <div class="dash-quick-access-btns">
+                            <button class="btn btn-primary" onclick="navigateTo('tts')"><i
+                                    class="fas fa-microphone"></i> Text to Speech</button>
+                            <button class="btn btn-secondary" onclick="navigateTo('dialogue')"><i
+                                    class="fas fa-comments"></i> Dialogue</button>
+                            <button class="btn btn-secondary" onclick="navigateTo('clone')"><i class="fas fa-clone"></i>
+                                Clone Voice</button>
+                            <button class="btn btn-secondary" onclick="navigateTo('dubbing')"><i
+                                    class="fas fa-language"></i> Dubbing</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== TEXT TO SPEECH ==================== -->
+                <div class="dash-page" id="page-tts">
+                    <div class="tool-card">
+                        <div class="tool-card-header">
+                            <h3><i class="fas fa-microphone"></i> Text to Speech</h3>
+                            <span class="badge badge-info" id="ttsRateBadge">1 credit per 100 chars</span>
+                        </div>
+                        <div class="tool-card-body">
+                            <!-- Engine Selection -->
+                            <div class="form-group">
+                                <label>Engine</label>
+                                <div class="engine-selector">
+                                    <button class="engine-btn active" data-engine="elevenlabs"
+                                        onclick="selectEngine('elevenlabs')">
+                                        <i class="fas fa-bolt"></i> ElevenLabs
+                                        <span class="engine-label">Premium</span>
+                                    </button>
+                                    <button class="engine-btn" data-engine="minimax" onclick="selectEngine('minimax')">
+                                        <i class="fas fa-brain"></i> MiniMax
+                                        <span class="engine-label">Clone Support</span>
+                                    </button>
+                                    <button class="engine-btn" data-engine="edge" onclick="selectEngine('edge')">
+                                        <i class="fas fa-cloud"></i> Edge TTS
+                                        <span class="engine-label">Save 65%</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Voice Selection -->
+                            <div class="form-group">
+                                <label>Voice</label>
+                                <div class="selected-voice-display" onclick="openVoicePicker()">
+                                    <div class="voice-avatar male"><i class="fas fa-user"></i></div>
+                                    <div>
+                                        <div class="voice-name" id="selectedVoiceName">Adam</div>
+                                        <div class="voice-desc-small" id="selectedVoiceDesc">Deep, dominant, confident
+                                            narration voice</div>
+                                    </div>
+                                    <span class="change-btn"><i class="fas fa-chevron-right"></i> Change</span>
+                                </div>
+                            </div>
+
+                            <!-- Text input -->
+                            <div class="form-group">
+                                <label>Enter your text</label>
+                                <textarea id="ttsText" class="form-input form-textarea"
+                                    placeholder="Type or paste the text you want to convert to speech..."
+                                    oninput="updateTTSCost()"></textarea>
+                                <div class="char-counter">
+                                    <span id="ttsCharCount">0</span> characters · <span id="ttsCreditCost">0</span>
+                                    credits
+                                </div>
+                            </div>
+
+                            <!-- Model Selection -->
+                            <div class="form-group">
+                                <label>Model</label>
+                                <select id="ttsModel" class="form-input form-select" title="TTS Model"
+                                    onchange="updateModelRate()">
+                                    <option value="eleven_multilingual_v2">Multilingual v2 — High quality, emotionally
+                                        rich</option>
+                                    <option value="eleven_v3">v3 (Alpha) — Most expressive, 70+ languages</option>
+                                    <option value="eleven_flash_v2_5">Flash v2.5 — Ultra-low latency (50% cheaper)
+                                    </option>
+                                    <option value="eleven_turbo_v2_5">Turbo v2.5 — High quality, low latency (50%
+                                        cheaper)</option>
+                                </select>
+                            </div>
+
+                            <!-- Speed slider (all engines) -->
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <label>Speed: <span id="ttsSpeedVal">1.0</span>x</label>
+                                    <input type="range" id="ttsSpeed" min="0.5" max="2" step="0.1" value="1"
+                                        class="range-slider" title="Speed"
+                                        oninput="document.getElementById('ttsSpeedVal').textContent=this.value">
+                                </div>
+                                <!-- ElevenLabs: Stability -->
+                                <div class="form-group el-only" id="elStabilityGroup">
+                                    <label>Stability: <span id="ttsStabilityVal">50</span>%</label>
+                                    <input type="range" id="ttsStability" min="0" max="100" step="1" value="50"
+                                        class="range-slider" title="Stability"
+                                        oninput="document.getElementById('ttsStabilityVal').textContent=this.value">
+                                </div>
+                            </div>
+
+                            <!-- ElevenLabs extra controls -->
+                            <div class="form-row-2 el-only" id="elExtraControls">
+                                <div class="form-group">
+                                    <label>Similarity: <span id="ttsSimilarityVal">75</span>%</label>
+                                    <input type="range" id="ttsSimilarity" min="0" max="100" step="1" value="75"
+                                        class="range-slider" title="Similarity"
+                                        oninput="document.getElementById('ttsSimilarityVal').textContent=this.value">
+                                </div>
+                                <div class="form-group">
+                                    <label>Style: <span id="ttsStyleVal">0</span>%</label>
+                                    <input type="range" id="ttsStyle" min="0" max="100" step="1" value="0"
+                                        class="range-slider" title="Style"
+                                        oninput="document.getElementById('ttsStyleVal').textContent=this.value">
+                                </div>
+                            </div>
+
+                            <!-- MiniMax extra controls -->
+                            <div class="form-row-2 mm-only" id="mmExtraControls">
+                                <div class="form-group">
+                                    <label>Pitch: <span id="ttsPitchVal">0</span></label>
+                                    <input type="range" id="ttsPitch" min="-10" max="10" step="1" value="0"
+                                        class="range-slider" title="Pitch"
+                                        oninput="document.getElementById('ttsPitchVal').textContent=this.value">
+                                </div>
+                                <div class="form-group">
+                                    <label>Volume: <span id="ttsVolumeVal">1.0</span></label>
+                                    <input type="range" id="ttsVolume" min="0.5" max="1.5" step="0.1" value="1"
+                                        class="range-slider" title="Volume"
+                                        oninput="document.getElementById('ttsVolumeVal').textContent=this.value">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tool-card-footer">
+                            <span class="cost-label">Cost: <strong id="ttsCostDisplay">0</strong> credits</span>
+                            <button class="btn btn-primary" id="ttsGenerateBtn" onclick="generateTTS()">
+                                <i class="fas fa-play"></i> Generate Speech
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Generation History -->
+                    <div id="ttsResult"></div>
+                </div>
+
+                <!-- ==================== TEXT TO DIALOGUE ==================== -->
+                <div class="dash-page" id="page-dialogue">
+                    <div class="tool-card">
+                        <div class="tool-card-header">
+                            <h3><i class="fas fa-comments"></i> Text to Dialogue</h3>
+                            <span class="badge badge-info">2 credits per line</span>
+                        </div>
+                        <div class="tool-card-body">
+                            <p class="section-desc">Create multi-speaker
+                                dialogues. Add speakers and their lines below.</p>
+                            <div id="dialogueLines">
+                                <div class="dialogue-line">
+                                    <input class="form-input speaker-name" placeholder="Speaker name" value="Speaker 1">
+                                    <input class="form-input speaker-text" placeholder="Dialogue text...">
+                                    <button class="btn btn-sm btn-danger"
+                                        onclick="this.parentElement.remove();updateDialogueCost()"
+                                        title="Remove">&times;</button>
+                                </div>
+                                <div class="dialogue-line">
+                                    <input class="form-input speaker-name" placeholder="Speaker name" value="Speaker 2">
+                                    <input class="form-input speaker-text" placeholder="Dialogue text...">
+                                    <button class="btn btn-sm btn-danger"
+                                        onclick="this.parentElement.remove();updateDialogueCost()"
+                                        title="Remove">&times;</button>
+                                </div>
+                            </div>
+                            <button class="btn btn-sm btn-secondary btn-add-line" onclick="addDialogueLine()">
+                                <i class="fas fa-plus"></i> Add Line
+                            </button>
+                        </div>
+                        <div class="tool-card-footer">
+                            <span class="cost-label-sm">Cost: <strong id="dialogueCostDisplay">4</strong> credits</span>
+                            <button class="btn btn-primary" id="dialogueGenerateBtn" onclick="generateDialogue()">
+                                <i class="fas fa-play"></i> Generate Dialogue
+                            </button>
+                        </div>
+                    </div>
+                    <div id="dialogueResult"></div>
+                </div>
+
+                <!-- ==================== VOICE CLONING ==================== -->
+                <div class="dash-page" id="page-clone">
+                    <div class="tool-card">
+                        <div class="tool-card-header">
+                            <h3><i class="fas fa-clone"></i> Voice Cloning</h3>
+                            <span class="badge badge-warning">333 credits per clone</span>
+                        </div>
+                        <div class="tool-card-body">
+                            <p class="section-desc">Clone a voice from an
+                                audio sample using MiniMax AI. Upload a clear recording (10 seconds to 5 minutes) for
+                                best results.</p>
+
+                            <div class="form-group">
+                                <label>Voice Name <span class="required-mark">*</span></label>
+                                <input type="text" id="cloneVoiceName" class="form-input"
+                                    placeholder="Give this voice a name (e.g. 'My Voice')" maxlength="50">
+                            </div>
+
+                            <!-- Audio File Upload (Drag & Drop) -->
+                            <div class="form-group">
+                                <label>Audio Sample <span class="required-mark">*</span></label>
+                                <div id="cloneDropzone" class="clone-dropzone"
+                                    onclick="document.getElementById('cloneFileInput').click()">
+                                    <input type="file" id="cloneFileInput" accept=".mp3,.wav,.m4a,.ogg,.webm"
+                                        class="clone-file-hidden" onchange="handleCloneFile(this)"
+                                        title="Upload audio sample">
+                                    <div id="cloneDropContent">
+                                        <i class="fas fa-cloud-upload-alt clone-upload-icon"></i>
+                                        <p class="clone-drop-title">Drag & drop audio file here</p>
+                                        <p class="clone-drop-subtitle">or click to
+                                            browse • MP3, WAV, M4A, OGG, WebM • Max 20MB</p>
+                                        <p class="clone-drop-duration">Duration: 10
+                                            seconds – 5 minutes</p>
+                                    </div>
+                                    <div id="cloneFileInfo" class="clone-file-info">
+                                        <i class="fas fa-file-audio clone-file-icon"></i>
+                                        <div>
+                                            <div id="cloneFileName" class="clone-file-name"></div>
+                                            <div id="cloneFileSize" class="clone-file-size">
+                                            </div>
+                                        </div>
+                                        <button class="btn btn-sm btn-danger clone-file-remove"
+                                            onclick="event.stopPropagation();clearCloneFile()" title="Remove file">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Language & Gender Row -->
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <label>Language</label>
+                                    <select id="cloneLanguage" class="form-select form-input" title="Select Language">
+                                        <option value="English">English</option>
+                                        <option value="Vietnamese">Vietnamese</option>
+                                        <option value="Chinese">Chinese</option>
+                                        <option value="Japanese">Japanese</option>
+                                        <option value="Korean">Korean</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Gender</label>
+                                    <select id="cloneGender" class="form-select form-input" title="Select Gender">
+                                        <option value="male">Male</option>
+                                        <option value="female">Female</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Noise Reduction Toggle -->
+                            <div class="form-group noise-reduction-row">
+                                <label for="cloneNoiseReduction">Remove Background
+                                    Noise</label>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="cloneNoiseReduction" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+
+                            <!-- Preview Text -->
+                            <div class="form-group">
+                                <label>Preview Text <span class="optional-hint">(optional —
+                                        generate a sample after cloning)</span></label>
+                                <textarea id="clonePreviewText" class="form-input form-textarea" rows="2"
+                                    placeholder="Enter text to generate a preview clip immediately after cloning..."></textarea>
+                            </div>
+                        </div>
+                        <div class="tool-card-footer">
+                            <span class="cost-label-sm">Cost: <strong class="cost-warning">333</strong> credits</span>
+                            <button class="btn btn-primary" id="cloneGenerateBtn" onclick="cloneVoice()">
+                                <i class="fas fa-clone"></i> Clone Voice
+                            </button>
+                        </div>
+                    </div>
+                    <div id="cloneResult"></div>
+
+                    <!-- Cloned Voices List -->
+                    <div class="tool-card cloned-voices-card">
+                        <div class="tool-card-header">
+                            <h3><i class="fas fa-list"></i> My Cloned Voices</h3>
+                            <button class="btn btn-sm btn-secondary" onclick="loadClonedVoices()" title="Refresh list">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                        <div class="tool-card-body" id="clonedVoicesList">
+                            <p class="loading-centered"><i class="fas fa-spinner fa-spin"></i>
+                                Loading cloned voices...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== AUTO DUBBING ==================== -->
+                <div class="dash-page" id="page-dubbing">
+                    <div class="tool-card">
+                        <div class="tool-card-header">
+                            <h3><i class="fas fa-language"></i> Auto Dubbing</h3>
+                            <span class="badge badge-info">20 credits per dub</span>
+                        </div>
+                        <div class="tool-card-body">
+                            <p class="section-desc">Automatically dub
+                                audio/video into another language while keeping the speaker's voice.</p>
+                            <div class="form-group">
+                                <label>Source Audio/Video URL</label>
+                                <input type="url" id="dubSourceUrl" class="form-input"
+                                    placeholder="https://example.com/video.mp4">
+                            </div>
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <label>Source Language</label>
+                                    <select id="dubSourceLang" class="form-input form-select" title="Source language">
+                                        <option value="auto">Auto Detect</option>
+                                        <option value="en">English</option>
+                                        <option value="ur">Urdu</option>
+                                        <option value="hi">Hindi</option>
+                                        <option value="ar">Arabic</option>
+                                        <option value="es">Spanish</option>
+                                        <option value="fr">French</option>
+                                        <option value="de">German</option>
+                                        <option value="zh">Chinese</option>
+                                        <option value="ja">Japanese</option>
+                                        <option value="ko">Korean</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Target Language</label>
+                                    <select id="dubTargetLang" class="form-input form-select" title="Target language">
+                                        <option value="en">English</option>
+                                        <option value="ur">Urdu</option>
+                                        <option value="hi">Hindi</option>
+                                        <option value="ar">Arabic</option>
+                                        <option value="es">Spanish</option>
+                                        <option value="fr">French</option>
+                                        <option value="de">German</option>
+                                        <option value="zh">Chinese</option>
+                                        <option value="ja">Japanese</option>
+                                        <option value="ko">Korean</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tool-card-footer">
+                            <span class="cost-label-sm">Cost: <strong>20</strong>
+                                credits</span>
+                            <button class="btn btn-primary" id="dubGenerateBtn" onclick="generateDubbing()">
+                                <i class="fas fa-play"></i> Start Dubbing
+                            </button>
+                        </div>
+                    </div>
+                    <div id="dubbingResult"></div>
+                </div>
+
+                <!-- ==================== IMAGE GENERATION ==================== -->
+                <div class="dash-page" id="page-imagegen">
+                    <div class="tool-card">
+                        <div class="tool-card-header">
+                            <h3><i class="fas fa-image"></i> AI Image Generation</h3>
+                            <span class="badge badge-info" id="imgCreditBadge">Loading prices...</span>
+                        </div>
+                        <div class="tool-card-body">
+                            <p class="section-desc">Generate stunning images from text prompts using cutting-edge AI
+                                models.</p>
+
+                            <div class="form-group">
+                                <label for="imgPrompt">Prompt</label>
+                                <textarea id="imgPrompt" class="form-input" rows="4"
+                                    placeholder="Describe the image you want to create in detail..."></textarea>
+                                <div class="char-count"><span id="imgPromptCount">0</span>/4000</div>
+                            </div>
+
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <label for="imgModel">Model</label>
+                                    <select id="imgModel" class="form-input" onchange="onImageModelChange()">
+                                        <option value="">Loading models...</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="imgAspect">Aspect Ratio</label>
+                                    <select id="imgAspect" class="form-input" onchange="fetchImagePrice()">
+                                        <option value="1:1">1:1 (Square)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <label for="imgResolution">Resolution</label>
+                                    <select id="imgResolution" class="form-input" onchange="fetchImagePrice()">
+                                        <option value="2K">2K</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="imgCount">Number of Images</label>
+                                    <select id="imgCount" class="form-input" onchange="fetchImagePrice()">
+                                        <option value="1">1 Image</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="tool-actions">
+                                <button class="btn btn-primary btn-lg" id="imgGenBtn" onclick="generateImage()">
+                                    <i class="fas fa-sparkles"></i> Generate Image
+                                </button>
+                                <span class="cost-label-sm" id="imgCostDisplay">Calculating cost...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tool-card" id="imgGalleryCard">
+                        <div class="tool-card-header">
+                            <h3><i class="fas fa-images"></i> Generated Images</h3>
+                        </div>
+                        <div class="tool-card-body">
+                            <div id="imgGallery" class="image-gen-gallery">
+                                <p class="loading-centered"><i class="fas fa-image"></i> Your generated images will
+                                    appear here</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== BILLING ==================== -->
+                <div class="dash-page" id="page-billing">
+                    <div class="tool-card">
+                        <div class="tool-card-header">
+                            <h3><i class="fas fa-crown"></i> Current Plan</h3>
+                            <a href="/pricing.html" class="btn btn-sm btn-primary"><i class="fas fa-arrow-up"></i>
+                                Upgrade</a>
+                        </div>
+                        <div class="tool-card-body" id="currentPlanInfo">
+                            <p class="billing-no-plan">No active plan. <a href="/pricing.html">Get one now →</a></p>
+                        </div>
+                    </div>
+                    <div class="tool-card">
+                        <div class="tool-card-header">
+                            <h3><i class="fas fa-receipt"></i> Payment History</h3>
+                        </div>
+                        <div class="tool-card-body tool-card-body-flush">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Plan</th>
+                                        <th>Amount</th>
+                                        <th>Method</th>
+                                        <th>TXN ID</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="paymentHistoryTable">
+                                    <tr>
+                                        <td colspan="6" class="empty-state">No payments yet</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== SETTINGS ==================== -->
+                <div class="dash-page" id="page-settings">
+                    <div class="tool-card">
+                        <div class="tool-card-header">
+                            <h3><i class="fas fa-user-edit"></i> Profile Settings</h3>
+                        </div>
+                        <div class="tool-card-body">
+                            <div class="form-row-2">
+                                <div class="form-group"><label>Full Name</label><input type="text" id="settingName"
+                                        class="form-input" placeholder="Enter your full name"></div>
+                                <div class="form-group"><label>Phone</label><input type="text" id="settingPhone"
+                                        class="form-input" placeholder="Enter your phone number"></div>
+                            </div>
+                            <div class="form-group"><label>Email (cannot be changed)</label><input type="email"
+                                    id="settingEmail" class="form-input settings-email-disabled" disabled
+                                    placeholder="Your email address"></div>
+                            <button class="btn btn-primary" onclick="saveProfile()"><i class="fas fa-save"></i> Save
+                                Profile</button>
+                        </div>
+                    </div>
+                    <div class="tool-card">
+                        <div class="tool-card-header">
+                            <h3><i class="fas fa-lock"></i> Change Password</h3>
+                        </div>
+                        <div class="tool-card-body">
+                            <div class="form-row-2">
+                                <div class="form-group"><label>Current Password</label><input type="password"
+                                        id="currentPass" class="form-input" placeholder="Current password"></div>
+                                <div class="form-group"><label>New Password</label><input type="password" id="newPass"
+                                        class="form-input" placeholder="New password (min 6 chars)"></div>
+                            </div>
+                            <button class="btn btn-primary" onclick="changePassword()"><i class="fas fa-key"></i> Change
+                                Password</button>
+                        </div>
+                    </div>
+                    <div class="settings-logout"><button class="btn btn-danger" onclick="logout()"><i
+                                class="fas fa-sign-out-alt"></i> Log Out</button></div>
+                </div>
+
+            </div><!-- dash-content -->
+        </div><!-- dash-main -->
+    </div><!-- dash-layout -->
+
+    <!-- ==================== VOICE PICKER MODAL ==================== -->
+    <div class="voice-picker-overlay" id="voicePickerOverlay" onclick="if(event.target===this)closeVoicePicker()">
+        <div class="voice-picker">
+            <div class="voice-picker-header">
+                <h3><i class="fas fa-headphones"></i> Select Voice</h3>
+                <span class="voice-picker-close" onclick="closeVoicePicker()">&times;</span>
+            </div>
+            <div class="engine-tabs" id="pickerEngineTabs">
+                <div class="engine-tab active" data-engine="elevenlabs" onclick="switchPickerEngine('elevenlabs')">
+                    ElevenLabs <span class="engine-badge" id="elCount">17</span>
+                </div>
+                <div class="engine-tab" data-engine="minimax" onclick="switchPickerEngine('minimax')">
+                    MiniMax <span class="engine-badge" id="mmCount">12</span>
+                </div>
+                <div class="engine-tab" data-engine="edge" onclick="switchPickerEngine('edge')">
+                    Edge TTS <span class="engine-badge" id="edgeCount">13</span>
+                </div>
+            </div>
+            <div class="voice-filters">
+                <button class="voice-filter-btn active" data-gender="all" onclick="filterVoices('all')">All</button>
+                <button class="voice-filter-btn" data-gender="male" onclick="filterVoices('male')"><i
+                        class="fas fa-mars"></i> Male</button>
+                <button class="voice-filter-btn" data-gender="female" onclick="filterVoices('female')"><i
+                        class="fas fa-venus"></i> Female</button>
+                <input class="voice-search" placeholder="Search voices..." oninput="filterVoicesBySearch(this.value)">
+            </div>
+            <div class="voice-grid" id="voiceGrid">
+                <!-- Voices rendered dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        const API = '/api';
+        let currentUser = null;
+        let voiceCatalog = {};
+        let currentEngine = 'elevenlabs';
+        let selectedVoiceId = 'pNInz6obpgDQGcFmaJgB'; // Default: Adam
+        let currentGenderFilter = 'all';
+        let currentSearchQuery = '';
+
+        // ---- Init ----
+        document.addEventListener('DOMContentLoaded', () => { checkAuth(); });
+
+        async function checkAuth() {
+            try {
+                const res = await fetch(`${API}/user/me`, { credentials: 'include' });
+                const data = await res.json();
+                if (!data.success) { window.location.href = '/login.html'; return; }
+                currentUser = data.user;
+                document.getElementById('userName').textContent = currentUser.name;
+                document.getElementById('userEmail').textContent = currentUser.email;
+                document.getElementById('creditCount').textContent = Number(currentUser.credits).toLocaleString();
+                loadVoiceCatalog();
+                // Restore page from URL hash, default to overview
+                const savedPage = window.location.hash.replace('#', '') || 'overview';
+                const validPages = ['overview', 'tts', 'dialogue', 'clone', 'dubbing', 'imagegen', 'billing', 'settings'];
+                navigateTo(validPages.includes(savedPage) ? savedPage : 'overview');
+            } catch (e) { window.location.href = '/login.html'; }
+        }
+
+        // ---- Navigation ----
+        function navigateTo(page) {
+            window.location.hash = page;
+            document.querySelectorAll('.dash-nav-link').forEach(l => l.classList.remove('active'));
+            document.querySelector(`[data-page="${page}"]`)?.classList.add('active');
+            document.querySelectorAll('.dash-page').forEach(p => p.classList.remove('active'));
+            document.getElementById(`page-${page}`)?.classList.add('active');
+            const titles = { overview: 'Dashboard', tts: 'Text to Speech', dialogue: 'Text to Dialogue', clone: 'Voice Cloning', dubbing: 'Auto Dubbing', imagegen: 'AI Image Generation', billing: 'Billing', settings: 'Settings' };
+            document.getElementById('pageTitle').textContent = titles[page] || page;
+            if (page === 'overview') loadDashboard();
+            if (page === 'tts') loadGenerationHistory();
+            if (page === 'clone') loadClonedVoices();
+            if (page === 'billing') loadBilling();
+            if (page === 'settings') loadSettingsForm();
+            if (page === 'imagegen') { loadImageModels(); loadImageHistory(); }
+        }
+
+        // ---- Dashboard ----
+        async function loadDashboard() {
+            try {
+                const res = await fetch(`${API}/user/dashboard`, { credentials: 'include' });
+                const data = await res.json();
+                if (!data.success) return;
+                document.getElementById('statCredits').textContent = Number(data.user.credits).toLocaleString();
+                document.getElementById('statUsage').textContent = Number(data.usageCount).toLocaleString();
+                document.getElementById('statPlan').textContent = data.user.plan_name || 'No Plan';
+                document.getElementById('creditCount').textContent = Number(data.user.credits).toLocaleString();
+                const tbody = document.getElementById('recentUsageTable');
+                if (data.recentUsage.length) {
+                    const sn = { tts: 'Text to Speech', dialogue: 'Dialogue', clone_voice: 'Voice Clone', dubbing: 'Dubbing' };
+                    tbody.innerHTML = data.recentUsage.map(u => `
+                    <tr><td>${sn[u.service_type] || u.service_type}</td><td>${u.credits_used}</td>
+                    <td><span class="badge badge-${u.status === 'done' ? 'success' : 'danger'}">${u.status}</span></td>
+                    <td>${formatDate(u.created_at)}</td></tr>`).join('');
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        // ---- Voice Catalog ----
+        async function loadVoiceCatalog() {
+            try {
+                const res = await fetch(`${API}/ai/voices?engine=all`, { credentials: 'include' });
+                const data = await res.json();
+                if (data.success) {
+                    voiceCatalog = data.voices;
+                    document.getElementById('elCount').textContent = (voiceCatalog.elevenlabs || []).length;
+                    document.getElementById('mmCount').textContent = (voiceCatalog.minimax || []).length;
+                    document.getElementById('edgeCount').textContent = (voiceCatalog.edge || []).length;
+                    updateSelectedVoiceDisplay();
+                }
+            } catch (e) { console.log('Could not load voice catalog'); }
+        }
+
+        // ---- Engine Selection ----
+        function selectEngine(engine) {
+            currentEngine = engine;
+            // Update engine buttons
+            document.querySelectorAll('.engine-btn[data-engine], .voice-filter-btn[data-engine]').forEach(b => {
+                if (b.closest('.engine-tabs')) return;
+                b.classList.toggle('active', b.dataset.engine === engine);
+            });
+            // Show/hide engine-specific controls
+            document.querySelectorAll('.el-only').forEach(el => el.style.display = engine === 'elevenlabs' ? '' : 'none');
+            document.querySelectorAll('.mm-only').forEach(el => el.style.display = engine === 'minimax' ? '' : 'none');
+            // Update model options based on engine
+            const modelSelect = document.getElementById('ttsModel');
+            if (engine === 'elevenlabs') {
+                modelSelect.innerHTML = `
+                    <option value="eleven_multilingual_v2">Multilingual v2 — High quality, emotionally rich</option>
+                    <option value="eleven_v3">v3 (Alpha) — Most expressive, 70+ languages</option>
+                    <option value="eleven_flash_v2_5">Flash v2.5 — Ultra-low latency (50% cheaper)</option>
+                    <option value="eleven_turbo_v2_5">Turbo v2.5 — High quality, low latency (50% cheaper)</option>`;
+            } else if (engine === 'minimax') {
+                modelSelect.innerHTML = `
+                    <option value="speech-2.8-hd">Speech 2.8 HD — High definition (+15% credits)</option>
+                    <option value="speech-2.8">Speech 2.8 — Standard quality</option>
+                    <option value="speech-01-2402">Speech 01-2402 — Mid generation</option>
+                    <option value="speech-01">Speech 01 — Baseline model</option>
+                    <option value="speech-01-turbo">Speech 01 Turbo — Fast generation</option>`;
+            } else {
+                modelSelect.innerHTML = '<option value="edge-default">Edge TTS — Save 65% credits</option>';
+            }
+            // Update rate badge
+            updateModelRate();
+            // Auto-select first voice of this engine
+            const voices = voiceCatalog[engine] || [];
+            if (voices.length) {
+                selectedVoiceId = voices[0].voice_id;
+                updateSelectedVoiceDisplay();
+            }
+        }
+
+        function updateModelRate() {
+            const model = document.getElementById('ttsModel').value;
+            const badge = document.getElementById('ttsRateBadge');
+            if (model.includes('flash') || model.includes('turbo')) {
+                badge.textContent = '50% cheaper — 1 credit per 200 chars';
+                badge.className = 'badge badge-success';
+            } else if (model === 'speech-2.8-hd') {
+                badge.textContent = '+15% cost — HD quality';
+                badge.className = 'badge badge-warning';
+            } else if (currentEngine === 'edge') {
+                badge.textContent = '65% cheaper — 1 credit per 300 chars';
+                badge.className = 'badge badge-success';
+            } else {
+                badge.textContent = '1 credit per 100 chars';
+                badge.className = 'badge badge-info';
+            }
+            updateTTSCost();
+        }
+
+        function updateSelectedVoiceDisplay() {
+            const voices = voiceCatalog[currentEngine] || [];
+            const voice = voices.find(v => v.voice_id === selectedVoiceId) || voices[0];
+            if (voice) {
+                document.getElementById('selectedVoiceName').textContent = voice.name;
+                document.getElementById('selectedVoiceDesc').textContent = voice.description;
+                const avatar = document.querySelector('.selected-voice-display .voice-avatar');
+                avatar.className = `voice-avatar ${voice.gender}`;
+                avatar.innerHTML = voice.gender === 'female' ? '<i class="fas fa-user"></i>' : '<i class="fas fa-user"></i>';
+            }
+        }
+
+        // ---- Voice Picker Modal ----
+        function openVoicePicker() {
+            document.getElementById('voicePickerOverlay').classList.add('show');
+            switchPickerEngine(currentEngine);
+        }
+        function closeVoicePicker() {
+            document.getElementById('voicePickerOverlay').classList.remove('show');
+        }
+        function switchPickerEngine(engine) {
+            document.querySelectorAll('.engine-tab').forEach(t => t.classList.toggle('active', t.dataset.engine === engine));
+            currentEngine = engine;
+            // Also update the main engine buttons
+            document.querySelectorAll('.tool-card [data-engine]').forEach(b => b.classList.toggle('active', b.dataset.engine === engine));
+            selectEngine(engine);
+            renderVoiceGrid();
+        }
+        function filterVoices(gender) {
+            currentGenderFilter = gender;
+            document.querySelectorAll('.voice-filters .voice-filter-btn').forEach(b => b.classList.toggle('active', b.dataset.gender === gender));
+            renderVoiceGrid();
+        }
+        function filterVoicesBySearch(q) {
+            currentSearchQuery = q.toLowerCase();
+            renderVoiceGrid();
+        }
+
+        function renderVoiceGrid() {
+            let voices = voiceCatalog[currentEngine] || [];
+            if (currentGenderFilter !== 'all') voices = voices.filter(v => v.gender === currentGenderFilter);
+            if (currentSearchQuery) voices = voices.filter(v =>
+                v.name.toLowerCase().includes(currentSearchQuery) ||
+                v.description.toLowerCase().includes(currentSearchQuery) ||
+                v.accent.toLowerCase().includes(currentSearchQuery)
+            );
+            const grid = document.getElementById('voiceGrid');
+            if (!voices.length) {
+                grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-muted);">No voices found</div>';
+                return;
+            }
+            grid.innerHTML = voices.map(v => `
+            <div class="voice-item ${v.voice_id === selectedVoiceId ? 'selected' : ''}" onclick="pickVoice('${v.voice_id}')">
+                <div class="voice-avatar ${v.gender}">
+                    <i class="fas fa-${v.gender === 'female' ? 'venus' : 'mars'}"></i>
+                </div>
+                <div class="voice-info">
+                    <div class="voice-name">${v.name}</div>
+                    <div class="voice-meta">
+                        <span><i class="fas fa-globe"></i> ${v.accent}</span>
+                        <span><i class="fas fa-user"></i> ${v.age}</span>
+                    </div>
+                    <div class="voice-desc">${v.description}</div>
+                </div>
+            </div>
+        `).join('');
+        }
+
+        function pickVoice(voiceId) {
+            selectedVoiceId = voiceId;
+            updateSelectedVoiceDisplay();
+            renderVoiceGrid(); // update selection state
+            setTimeout(closeVoicePicker, 200);
+        }
+
+        // ---- TTS ----
+        let ttsPriceTimeout = null;
+        function updateTTSCost() {
+            const len = document.getElementById('ttsText').value.length;
+            document.getElementById('ttsCharCount').textContent = len;
+            if (len < 1) {
+                document.getElementById('ttsCreditCost').textContent = '0';
+                document.getElementById('ttsCostDisplay').textContent = '0';
+                return;
+            }
+            clearTimeout(ttsPriceTimeout);
+            ttsPriceTimeout = setTimeout(async () => {
+                try {
+                    const res = await fetch(`${API}/ai/tts-price`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        credentials: 'include',
+                        body: JSON.stringify({
+                            text_length: len,
+                            engine: currentEngine,
+                            model: document.getElementById('ttsModel').value
+                        })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        document.getElementById('ttsCreditCost').textContent = data.credits;
+                        document.getElementById('ttsCostDisplay').textContent = data.credits;
+                    }
+                } catch (e) {
+                    // Fallback to local calculation matching ai33.pro rates
+                    const model = document.getElementById('ttsModel').value;
+                    let creditsPerChar = 1.12;
+                    if (model.includes('flash') || model.includes('turbo')) creditsPerChar = 0.56;
+                    if (currentEngine === 'edge') creditsPerChar = 0.35;
+                    if (model === 'speech-2.8-hd') creditsPerChar = 1.12;
+                    if (currentEngine === 'minimax' && model !== 'speech-2.8-hd') creditsPerChar = 1.0;
+                    const cost = Math.max(1, Math.ceil(len * creditsPerChar));
+                    document.getElementById('ttsCreditCost').textContent = cost;
+                    document.getElementById('ttsCostDisplay').textContent = cost;
+                }
+            }, 300);
+        }
+
+        let generationHistory = []; // Will be loaded from DB
+
+        // Load persistent generation history from server (7 days)
+        async function loadGenerationHistory() {
+            try {
+                const res = await fetch(`${API}/ai/history?service=tts&limit=50`, { credentials: 'include' });
+                const data = await res.json();
+                if (data.success && data.history) {
+                    generationHistory = data.history.map(item => ({
+                        audioSrc: item.result_url,
+                        voiceName: item.voice_name || 'Unknown',
+                        engine: item.engine || 'elevenlabs',
+                        model: item.model || '',
+                        timestamp: new Date(item.created_at).toLocaleString(),
+                        text: item.input_text || '',
+                        credits: item.credits_used,
+                        id: item.id
+                    }));
+                    if (generationHistory.length > 0) {
+                        renderHistoryList();
+                    }
+                }
+            } catch (e) {
+                console.log('Could not load history:', e.message);
+            }
+        }
+
+        async function generateTTS() {
+            const text = document.getElementById('ttsText').value.trim();
+            if (!text) { toast('Please enter some text', 'error'); return; }
+            const btn = document.getElementById('ttsGenerateBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Generating... (may take up to 30s)';
+            const resultDiv = document.getElementById('ttsResult');
+            resultDiv.innerHTML = `<div class="audio-result processing">
+                <div class="processing-indicator"><span class="spinner"></span> <strong>Processing audio...</strong>
+                <p>The AI is generating your speech. This may take 10-60 seconds depending on text length and engine.</p></div></div>`;
+            try {
+                const voiceName = document.getElementById('selectedVoiceName').textContent;
+                const body = {
+                    text, voice_id: selectedVoiceId, engine: currentEngine,
+                    model: document.getElementById('ttsModel').value,
+                    speed: parseFloat(document.getElementById('ttsSpeed').value),
+                    voice_name: voiceName
+                };
+                if (currentEngine === 'elevenlabs') {
+                    body.stability = parseInt(document.getElementById('ttsStability').value) / 100;
+                    body.similarity_boost = parseInt(document.getElementById('ttsSimilarity').value) / 100;
+                    body.style = parseInt(document.getElementById('ttsStyle').value) / 100;
+                } else if (currentEngine === 'minimax') {
+                    body.pitch = parseInt(document.getElementById('ttsPitch').value);
+                    body.volume = parseFloat(document.getElementById('ttsVolume').value);
+                }
+
+                const res = await fetch(`${API}/ai/tts`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+                    body: JSON.stringify(body)
+                });
+                const data = await res.json();
+                if (data.success) {
+                    toast(`Speech generated! Used ${data.credits_used} credits`, 'success');
+                    refreshCredits();
+                    // Reload history from DB to get the new entry
+                    await loadGenerationHistory();
+                } else {
+                    toast(data.message || 'Generation failed', 'error');
+                    resultDiv.innerHTML = `<div class="audio-result error-result"><i class="fas fa-exclamation-triangle"></i> <strong>Generation failed</strong><p>${data.message || 'Unknown error'}</p></div>`;
+                }
+            } catch (e) {
+                toast('Network error: ' + e.message, 'error');
+                resultDiv.innerHTML = `<div class="audio-result error-result"><i class="fas fa-exclamation-triangle"></i> <strong>Network Error</strong><p>${e.message}</p></div>`;
+            }
+            btn.disabled = false; btn.innerHTML = '<i class="fas fa-play"></i> Generate Speech';
+        }
+
+        function renderHistoryList() {
+            const resultDiv = document.getElementById('ttsResult');
+            if (!generationHistory.length) {
+                resultDiv.innerHTML = '<div class="audio-result"><p style="color:var(--text-muted);margin:0;"><i class="fas fa-info-circle"></i> No generations yet. Your audio history will appear here for 7 days.</p></div>';
+                return;
+            }
+            let historyHtml = generationHistory.map((item, i) => `
+                <div class="gen-history-item ${i === 0 ? 'latest' : ''}">
+                    <div class="gen-info">
+                        <span class="gen-voice"><i class="fas fa-user"></i> ${item.voiceName}</span>
+                        <span class="gen-engine">${item.engine}</span>
+                        ${item.credits ? `<span class="badge badge-info" style="font-size:10px;">${item.credits} credits</span>` : ''}
+                        <span class="gen-time">${item.timestamp}</span>
+                    </div>
+                    <div class="gen-text">${item.text ? (item.text.substring(0, 100) + (item.text.length > 100 ? '...' : '')) : ''}</div>
+                    <div class="gen-controls">
+                        ${item.audioSrc ? `<audio controls src="${item.audioSrc}" preload="none"></audio>
+                        <div class="gen-actions">
+                            <a class="btn btn-sm btn-primary" href="${item.audioSrc}" download="speech_${item.id || i + 1}.mp3" target="_blank" title="Download">
+                                <i class="fas fa-download"></i> Download
+                            </a>
+                            <button class="btn btn-sm btn-danger" onclick="deleteUsageItem(${item.id}, 'tts')" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>` : '<p style="color:var(--text-muted);font-size:12px;">Audio URL not available</p>'}}
+                    </div>
+                </div>
+            `).join('');
+            resultDiv.innerHTML = `<div class="tool-card gen-history-card">
+                <div class="tool-card-header"><h3><i class="fas fa-history"></i> Generation History <span style="font-size:12px;color:var(--text-muted);font-weight:400;">(last 7 days)</span></h3>
+                    <span class="badge badge-success">${generationHistory.length} generation${generationHistory.length > 1 ? 's' : ''}</span></div>
+                <div class="tool-card-body gen-history-list">${historyHtml}</div></div>`;
+        }
+
+        function downloadAudio(encodedSrc, filename) {
+            const src = decodeURIComponent(encodedSrc);
+            const a = document.createElement('a');
+            a.href = src;
+            a.download = filename || 'speech.mp3';
+            a.target = '_blank';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            toast('Download started!', 'success');
+        }
+
+        async function deleteUsageItem(id, type) {
+            if (!confirm('Delete this item?')) return;
+            try {
+                const res = await fetch(`${API}/ai/usage/${id}`, { method: 'DELETE', credentials: 'include' });
+                const data = await res.json();
+                if (data.success) {
+                    toast('Deleted!', 'success');
+                    if (type === 'tts') await loadGenerationHistory();
+                    else if (type === 'image') await loadImageHistory();
+                } else {
+                    toast(data.message || 'Delete failed', 'error');
+                }
+            } catch (e) {
+                toast('Delete failed: ' + e.message, 'error');
+            }
+        }
+
+        // ---- DIALOGUE ----
+        function addDialogueLine() {
+            const c = document.getElementById('dialogueLines');
+            const n = c.children.length + 1;
+            const d = document.createElement('div'); d.className = 'dialogue-line'; d.style = 'display:flex;gap:10px;margin-bottom:10px;';
+            d.innerHTML = `<input class="form-input" placeholder="Speaker name" style="width:140px;" value="Speaker ${n}">
+            <input class="form-input" placeholder="Dialogue text..." style="flex:1;">
+            <button class="btn btn-sm btn-danger" onclick="this.parentElement.remove();updateDialogueCost()" title="Remove">&times;</button>`;
+            c.appendChild(d); updateDialogueCost();
+        }
+        function updateDialogueCost() { document.getElementById('dialogueCostDisplay').textContent = document.querySelectorAll('#dialogueLines .dialogue-line').length * 2; }
+
+        async function generateDialogue() {
+            const lines = document.querySelectorAll('#dialogueLines .dialogue-line');
+            const dialogues = [];
+            lines.forEach(l => { const i = l.querySelectorAll('input'); if (i[1].value.trim()) dialogues.push({ speaker: i[0].value || 'Speaker', text: i[1].value.trim() }); });
+            if (!dialogues.length) { toast('Add at least one dialogue line', 'error'); return; }
+            const btn = document.getElementById('dialogueGenerateBtn');
+            btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Generating...';
+            try {
+                const res = await fetch(`${API}/ai/dialogue`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ dialogues }) });
+                const data = await res.json();
+                if (data.success) {
+                    toast(`Dialogue generated! Used ${data.credits_used} credits`, 'success'); refreshCredits();
+                    document.getElementById('dialogueResult').innerHTML = `<div class="audio-result"><strong>✅ Dialogue Generated</strong>${data.data?.audio_url ? `<audio controls src="${data.data.audio_url}"></audio>` : ''}<p style="font-size:13px;color:var(--text-muted);margin-top:4px;">Task ID: ${data.data?.task_id || 'Complete'}</p></div>`;
+                } else { toast(data.message || 'Failed', 'error'); }
+            } catch (e) { toast('Network error', 'error'); }
+            btn.disabled = false; btn.innerHTML = '<i class="fas fa-play"></i> Generate Dialogue';
+        }
+
+        // ---- CLONE VOICE ----
+        let cloneSelectedFile = null;
+
+        // Drag & Drop handlers
+        (function initCloneDropzone() {
+            document.addEventListener('DOMContentLoaded', () => {
+                const dz = document.getElementById('cloneDropzone');
+                if (!dz) return;
+                ['dragenter', 'dragover'].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.add('dragover'); }));
+                ['dragleave', 'drop'].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.remove('dragover'); }));
+                dz.addEventListener('drop', ev => {
+                    const file = ev.dataTransfer.files[0];
+                    if (file) { document.getElementById('cloneFileInput').files = ev.dataTransfer.files; handleCloneFile({ files: [file] }); }
+                });
+            });
+        })();
+
+        function handleCloneFile(input) {
+            const file = input.files ? input.files[0] : null;
+            if (!file) return;
+            if (file.size > 20 * 1024 * 1024) { toast('File too large. Max 20MB.', 'error'); return; }
+            const valid = ['.mp3', '.wav', '.m4a', '.ogg', '.webm'];
+            const ext = '.' + file.name.split('.').pop().toLowerCase();
+            if (!valid.includes(ext)) { toast('Only MP3, WAV, M4A, OGG, WebM files are supported', 'error'); return; }
+            cloneSelectedFile = file;
+            document.getElementById('cloneDropContent').style.display = 'none';
+            document.getElementById('cloneFileInfo').style.display = 'flex';
+            document.getElementById('cloneFileName').textContent = file.name;
+            document.getElementById('cloneFileSize').textContent = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+
+        function clearCloneFile() {
+            cloneSelectedFile = null;
+            document.getElementById('cloneFileInput').value = '';
+            document.getElementById('cloneDropContent').style.display = 'block';
+            document.getElementById('cloneFileInfo').style.display = 'none';
+        }
+
+        async function cloneVoice() {
+            const voiceName = document.getElementById('cloneVoiceName').value.trim();
+            if (!voiceName) { toast('Please enter a voice name', 'error'); return; }
+            if (!cloneSelectedFile) { toast('Please upload an audio file', 'error'); return; }
+
+            const btn = document.getElementById('cloneGenerateBtn');
+            btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Cloning... (may take 30-60s)';
+            document.getElementById('cloneResult').innerHTML = `<div class="audio-result processing">
+                <div class="processing-indicator"><span class="spinner"></span> <strong>Cloning voice...</strong>
+                <p>The AI is analyzing your audio sample. This may take 30-90 seconds.</p></div></div>`;
+
+            try {
+                const formData = new FormData();
+                formData.append('file', cloneSelectedFile);
+                formData.append('voice_name', voiceName);
+                formData.append('language_tag', document.getElementById('cloneLanguage').value);
+                formData.append('gender_tag', document.getElementById('cloneGender').value);
+                formData.append('need_noise_reduction', document.getElementById('cloneNoiseReduction').checked);
+                const previewText = document.getElementById('clonePreviewText').value.trim();
+                if (previewText) formData.append('preview_text', previewText);
+
+                const res = await fetch(`${API}/ai/clone-voice`, {
+                    method: 'POST', credentials: 'include', body: formData
+                });
+                const data = await res.json();
+                if (data.success) {
+                    toast(data.message || `Voice "${voiceName}" cloned! Used ${data.credits_used} credits`, 'success');
+                    refreshCredits();
+                    document.getElementById('cloneResult').innerHTML = `<div class="audio-result">
+                        <strong>✅ Voice Cloned Successfully!</strong>
+                        <p style="font-size:13px;color:var(--text-muted);margin-top:4px;">Voice: <strong>${voiceName}</strong> ${data.data?.voice_id ? `• ID: ${data.data.voice_id}` : ''}</p>
+                        <p style="font-size:13px;color:var(--text-secondary);">This voice is now available in your TTS voice list.</p></div>`;
+                    clearCloneFile();
+                    document.getElementById('cloneVoiceName').value = '';
+                    document.getElementById('clonePreviewText').value = '';
+                    loadClonedVoices();
+                    loadVoiceCatalog();
+                } else {
+                    toast(data.message || 'Cloning failed', 'error');
+                    document.getElementById('cloneResult').innerHTML = `<div class="audio-result error-result">
+                        <i class="fas fa-exclamation-triangle"></i> <strong>Cloning Failed</strong>
+                        <p>${data.message || 'Unknown error'}</p></div>`;
+                }
+            } catch (e) {
+                toast('Network error: ' + e.message, 'error');
+                document.getElementById('cloneResult').innerHTML = `<div class="audio-result error-result">
+                    <i class="fas fa-exclamation-triangle"></i> <strong>Network Error</strong><p>${e.message}</p></div>`;
+            }
+            btn.disabled = false; btn.innerHTML = '<i class="fas fa-clone"></i> Clone Voice';
+        }
+
+        async function loadClonedVoices() {
+            const container = document.getElementById('clonedVoicesList');
+            try {
+                const res = await fetch(`${API}/ai/clone-voices`, { credentials: 'include' });
+                const data = await res.json();
+                if (data.success && Array.isArray(data.voices) && data.voices.length > 0) {
+                    container.innerHTML = data.voices.map(v => `
+                        <div class="gen-history-item" style="display:flex;align-items:center;gap:14px;">
+                            <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,rgba(124,58,237,0.15),rgba(124,58,237,0.05));display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                <i class="fas fa-microphone" style="color:var(--primary);"></i>
+                            </div>
+                            <div style="flex:1;min-width:0;">
+                                <div style="font-weight:600;font-size:14px;">${v.voice_name || v.name || 'Unnamed'}</div>
+                                <div style="font-size:12px;color:var(--text-muted);">${v.voice_id || v.id || ''} ${v.language_tag ? '• ' + v.language_tag : ''} ${v.gender_tag ? '• ' + v.gender_tag : ''}</div>
+                            </div>
+                            <div style="display:flex;gap:6px;">
+                                <button class="btn btn-sm btn-secondary" onclick="useClonedVoice('${v.voice_id || v.id}', '${(v.voice_name || v.name || '').replace(/'/g, "\\'")}')" title="Use in TTS">
+                                    <i class="fas fa-play"></i> Use
+                                </button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteClonedVoice('${v.voice_id || v.id}', this)" title="Delete voice">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:20px;"><i class="fas fa-info-circle"></i> No cloned voices yet. Clone your first voice above!</p>';
+                }
+            } catch (e) {
+                container.innerHTML = '<p style="color:var(--text-muted);text-align:center;">Failed to load cloned voices.</p>';
+            }
+        }
+
+        function useClonedVoice(voiceId, voiceName) {
+            selectedVoiceId = voiceId;
+            document.getElementById('selectedVoiceName').textContent = voiceName;
+            navigateTo('tts');
+            toast(`Selected cloned voice: ${voiceName}`, 'success');
+        }
+
+        async function deleteClonedVoice(voiceId, btnEl) {
+            if (!confirm('Delete this cloned voice? This cannot be undone.')) return;
+            if (btnEl) { btnEl.disabled = true; btnEl.innerHTML = '<span class="spinner"></span>'; }
+            try {
+                const res = await fetch(`${API}/ai/clone-voice/${voiceId}`, { method: 'DELETE', credentials: 'include' });
+                const data = await res.json();
+                if (data.success) {
+                    toast('Voice deleted', 'success');
+                    loadClonedVoices();
+                } else { toast(data.message || 'Failed to delete', 'error'); }
+            } catch (e) { toast('Delete error', 'error'); }
+            if (btnEl) { btnEl.disabled = false; btnEl.innerHTML = '<i class="fas fa-trash"></i>'; }
+        }
+
+        // ---- AUTO DUBBING ----
+        async function generateDubbing() {
+            const sourceUrl = document.getElementById('dubSourceUrl').value.trim();
+            if (!sourceUrl) { toast('Source URL is required', 'error'); return; }
+            const btn = document.getElementById('dubGenerateBtn');
+            btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Dubbing...';
+            try {
+                const res = await fetch(`${API}/ai/dubbing`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+                    body: JSON.stringify({ source_url: sourceUrl, source_language: document.getElementById('dubSourceLang').value, target_language: document.getElementById('dubTargetLang').value })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    toast(`Dubbing started! Used ${data.credits_used} credits`, 'success'); refreshCredits();
+                    document.getElementById('dubbingResult').innerHTML = `<div class="audio-result"><strong>✅ Dubbing Started</strong>${data.data?.result_url ? `<a class="download-link" href="${data.data.result_url}" target="_blank"><i class="fas fa-download"></i> Download</a>` : ''}<p style="font-size:13px;color:var(--text-muted);margin-top:4px;">Task ID: ${data.data?.task_id || 'Processing...'}</p></div>`;
+                } else { toast(data.message || 'Failed', 'error'); }
+            } catch (e) { toast('Network error', 'error'); }
+            btn.disabled = false; btn.innerHTML = '<i class="fas fa-play"></i> Start Dubbing';
+        }
+
+        // ---- BILLING ----
+        async function loadBilling() {
+            try {
+                const res = await fetch(`${API}/user/dashboard`, { credentials: 'include' });
+                const data = await res.json();
+                if (!data.success) return;
+                if (data.user.plan_name) {
+                    document.getElementById('currentPlanInfo').innerHTML = `<div style="display:flex;align-items:center;gap:14px;"><div class="dash-stat-icon purple"><i class="fas fa-crown"></i></div><div><div style="font-size:18px;font-weight:700;">${data.user.plan_name}</div><div style="font-size:13px;color:var(--text-muted);">${Number(data.user.credits).toLocaleString()} credits remaining</div></div></div>`;
+                }
+                const tbody = document.getElementById('paymentHistoryTable');
+                if (data.payments.length) {
+                    tbody.innerHTML = data.payments.map(p => `<tr><td>${p.plan_name || 'N/A'}</td><td><strong>Rs. ${Number(p.amount).toLocaleString()}</strong></td><td>${(p.method || '').replace('_', ' ')}</td><td>${p.transaction_id || '-'}</td><td><span class="badge badge-${p.status === 'verified' ? 'success' : p.status === 'pending' ? 'warning' : 'danger'}">${p.status}</span></td><td>${formatDate(p.created_at)}</td></tr>`).join('');
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        // ---- SETTINGS ----
+        function loadSettingsForm() {
+            if (!currentUser) return;
+            document.getElementById('settingName').value = currentUser.name || '';
+            document.getElementById('settingPhone').value = currentUser.phone || '';
+            document.getElementById('settingEmail').value = currentUser.email || '';
+        }
+        async function saveProfile() {
+            try {
+                const res = await fetch(`${API}/user/profile`, {
+                    method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+                    body: JSON.stringify({ name: document.getElementById('settingName').value, phone: document.getElementById('settingPhone').value })
+                });
+                const data = await res.json();
+                if (data.success) { toast('Profile saved!', 'success'); currentUser.name = document.getElementById('settingName').value; document.getElementById('userName').textContent = currentUser.name; }
+                else { toast(data.message, 'error'); }
+            } catch (e) { toast('Network error', 'error'); }
+        }
+        async function changePassword() {
+            const cur = document.getElementById('currentPass').value, np = document.getElementById('newPass').value;
+            if (!cur || !np) { toast('Fill both fields', 'error'); return; }
+            if (np.length < 6) { toast('Min 6 characters', 'error'); return; }
+            try {
+                const res = await fetch(`${API}/user/change-password`, {
+                    method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+                    body: JSON.stringify({ current_password: cur, new_password: np })
+                });
+                const data = await res.json();
+                if (data.success) { toast('Password changed!', 'success'); document.getElementById('currentPass').value = ''; document.getElementById('newPass').value = ''; }
+                else { toast(data.message, 'error'); }
+            } catch (e) { toast('Network error', 'error'); }
+        }
+        async function logout() { await fetch(`${API}/user/logout`, { method: 'POST', credentials: 'include' }); window.location.href = '/'; }
+
+        // ---- Helpers ----
+        async function refreshCredits() {
+            try {
+                const res = await fetch(`${API}/user/me`, { credentials: 'include' }); const data = await res.json();
+                if (data.success) { currentUser = data.user; document.getElementById('creditCount').textContent = Number(data.user.credits).toLocaleString(); }
+            } catch (e) { }
+        }
+        function formatDate(d) { if (!d) return '-'; return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
+        function toast(msg, type = 'success') {
+            const c = document.getElementById('toastContainer'), t = document.createElement('div');
+            t.className = `toast toast-${type}`;
+            const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', info: 'fa-info-circle' };
+            t.innerHTML = `<i class="fas ${icons[type] || icons.info}"></i> ${msg}`;
+            c.appendChild(t); setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(50px)'; setTimeout(() => t.remove(), 300); }, 3500);
+        }
+
+        // ---- Image Generation ----
+        let imgModelsCache = [];
+        let imgModelsLoaded = false;
+
+        // Prompt character counter
+        document.getElementById('imgPrompt')?.addEventListener('input', function () {
+            document.getElementById('imgPromptCount').textContent = this.value.length;
+        });
+
+        // Load models from API
+        async function loadImageModels() {
+            if (imgModelsLoaded) return;
+            try {
+                const res = await fetch(`${API}/ai/image-models`, { credentials: 'include' });
+                const data = await res.json();
+                if (data.success && data.models) {
+                    imgModelsCache = data.models;
+                    imgModelsLoaded = true;
+                    const sel = document.getElementById('imgModel');
+                    sel.innerHTML = data.models.map(m =>
+                        `<option value="${m.model_id}">${m.model_id}</option>`
+                    ).join('');
+                    onImageModelChange(); // populate dependent dropdowns
+                } else {
+                    toast('Failed to load image models', 'error');
+                }
+            } catch (e) {
+                console.error('Load image models error:', e);
+                toast('Failed to load image models', 'error');
+            }
+        }
+
+        // When model changes, update aspect ratio, resolution, count dropdowns
+        function onImageModelChange() {
+            const modelId = document.getElementById('imgModel').value;
+            const model = imgModelsCache.find(m => m.model_id === modelId);
+            if (!model) return;
+
+            // Update aspect ratios
+            const aspectSel = document.getElementById('imgAspect');
+            const ratios = model.aspect_ratios || ['1:1'];
+            const labels = { '1:1': 'Square', '16:9': 'Landscape', '9:16': 'Portrait', '4:3': 'Standard', '3:4': 'Tall' };
+            aspectSel.innerHTML = ratios.map(r =>
+                `<option value="${r}">${r} (${labels[r] || r})</option>`
+            ).join('');
+
+            // Update resolutions
+            const resSel = document.getElementById('imgResolution');
+            const resolutions = model.resolutions || ['2K'];
+            resSel.innerHTML = resolutions.map(r =>
+                `<option value="${r}">${r}</option>`
+            ).join('');
+
+            // Update count (max_generations)
+            const countSel = document.getElementById('imgCount');
+            const max = model.max_generations || 1;
+            countSel.innerHTML = '';
+            for (let i = 1; i <= max; i++) {
+                countSel.innerHTML += `<option value="${i}">${i} Image${i > 1 ? 's' : ''}</option>`;
+            }
+
+            fetchImagePrice();
+        }
+
+        // Fetch real price from API
+        let imgPriceTimeout = null;
+        async function fetchImagePrice() {
+            clearTimeout(imgPriceTimeout);
+            imgPriceTimeout = setTimeout(async () => {
+                const model_id = document.getElementById('imgModel').value;
+                const aspect_ratio = document.getElementById('imgAspect').value;
+                const resolution = document.getElementById('imgResolution').value;
+                const count = parseInt(document.getElementById('imgCount').value) || 1;
+                if (!model_id) return;
+
+                try {
+                    const res = await fetch(`${API}/ai/image-price`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        credentials: 'include',
+                        body: JSON.stringify({
+                            model_id,
+                            generations_count: count,
+                            model_parameters: { aspect_ratio, resolution }
+                        })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        document.getElementById('imgCostDisplay').textContent = `Cost: ${data.credits} credits`;
+                        document.getElementById('imgCreditBadge').textContent = `${data.credits} credits`;
+                    }
+                } catch (e) { /* silent */ }
+            }, 300);
+        }
+
+        // Generate image
+        async function generateImage() {
+            const prompt = document.getElementById('imgPrompt').value.trim();
+            if (!prompt) { toast('Please enter a prompt', 'error'); return; }
+            if (prompt.length > 4000) { toast('Prompt is too long (max 4000 chars)', 'error'); return; }
+
+            const model_id = document.getElementById('imgModel').value;
+            if (!model_id) { toast('Please select a model', 'error'); return; }
+
+            const aspect_ratio = document.getElementById('imgAspect').value;
+            const resolution = document.getElementById('imgResolution').value;
+            const generations_count = parseInt(document.getElementById('imgCount').value) || 1;
+
+            const btn = document.getElementById('imgGenBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Generating...';
+
+            try {
+                const res = await fetch(`${API}/ai/image-generate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        prompt,
+                        model_id,
+                        generations_count,
+                        model_parameters: { aspect_ratio, resolution }
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    toast(`Image generated! Used ${data.credits_used} credits`, 'success');
+                    refreshCredits();
+                    await loadImageHistory(); // Reload full history
+                } else {
+                    toast(data.message || 'Image generation failed', 'error');
+                }
+            } catch (err) {
+                toast('Network error. Please try again.', 'error');
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-sparkles"></i> Generate Image';
+        }
+
+        function renderImageGallery(images, prompt) {
+            const gallery = document.getElementById('imgGallery');
+            if (!images || !images.length) {
+                gallery.innerHTML = '<p class="loading-centered"><i class="fas fa-exclamation-triangle"></i> No images returned</p>';
+                return;
+            }
+            const newCards = images.map(img => {
+                const url = img.url || img;
+                return `
+                    <div class="image-gen-card">
+                        <img src="${url}" alt="Generated image" loading="lazy">
+                        <div class="image-gen-card-overlay">
+                            <span class="image-gen-prompt-text" title="${prompt}">${prompt.substring(0, 100)}</span>
+                            <a href="${url}" download class="image-gen-download" target="_blank"><i class="fas fa-download"></i></a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const existing = gallery.querySelectorAll('.image-gen-card');
+            if (existing.length > 0) {
+                gallery.insertAdjacentHTML('afterbegin', newCards);
+            } else {
+                gallery.innerHTML = newCards;
+            }
+        }
+
+        // Load image generation history from server
+        async function loadImageHistory() {
+            try {
+                const res = await fetch(`${API}/ai/image-history?limit=50`, { credentials: 'include' });
+                const data = await res.json();
+                if (data.success && data.history && data.history.length > 0) {
+                    const gallery = document.getElementById('imgGallery');
+                    gallery.innerHTML = data.history.map(item => {
+                        const url = item.result_url;
+                        const prompt = item.input_text || 'Image';
+                        const date = new Date(item.created_at).toLocaleDateString();
+                        const model = item.model || 'Unknown';
+                        return `
+                            <div class="image-gen-card" id="img-card-${item.id}">
+                                <img src="${url}" alt="Generated image" loading="lazy" onerror="this.parentElement.style.display='none'">
+                                <div class="image-gen-card-overlay">
+                                    <span class="image-gen-prompt-text" title="${prompt}">${prompt.substring(0, 80)}</span>
+                                    <div class="image-gen-card-meta">
+                                        <span>${model}</span>
+                                        <span>${item.credits_used} credits</span>
+                                        <span>${date}</span>
+                                    </div>
+                                    <div class="image-gen-card-actions">
+                                        <a href="${url}" download class="image-gen-download" target="_blank" title="Download"><i class="fas fa-download"></i></a>
+                                        <button class="image-gen-delete" onclick="deleteUsageItem(${item.id}, 'image')" title="Delete"><i class="fas fa-trash"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            } catch (e) {
+                console.log('Could not load image history:', e.message);
+            }
+        }
+    </script>
+</body>
+
+</html>
